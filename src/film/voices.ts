@@ -26,7 +26,7 @@ export function voiceClip(lineId: string, cut: Cut, reworded: boolean): Playable
 
 /** Preferred browser voices per speaker, best first. The first one installed wins. */
 export const VOICE_PREFERENCES: Record<Speaker, { names: string[]; pitch: number; rate: number }> = {
-  groundwork: {
+  fortuna: {
     names: ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Karen', 'Moira'],
     pitch: 1,
     rate: 1.08,

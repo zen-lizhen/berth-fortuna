@@ -59,35 +59,39 @@ export const LAYOUTS: Record<Orientation, FilmLayout> = {
   },
 };
 
+/** Berth's palette: cream and sand, forest green, a gold accent. */
 export const C = {
-  ink: '#0f172a',
-  inkSoft: '#334155',
-  quiet: '#64748b',
-  line: '#e2e8f0',
-  panel: '#eef1f4',
+  ink: '#1c2b22',
+  inkSoft: '#3f4a42',
+  quiet: '#6f7468',
+  line: '#e4ddcf',
+  panel: '#ece6da',
   white: '#ffffff',
-  teal: '#0f766e',
-  tealSoft: '#ccfbf1',
-  indigo: '#4338ca',
+  forest: '#1f3b2d',
+  forestSoft: '#e1eae2',
+  gold: '#c39a55',
+  goldDeep: '#8f6d33',
+  /** The family's own assistant, which is not Berth's: its accent stays its own. */
+  assistant: '#4f46e5',
   amber: '#b45309',
   amberSoft: '#fef3c7',
-  green: '#15803d',
-  logBg: '#0b1220',
-  logText: '#e2e8f0',
-  logQuiet: '#7c8aa0',
+  green: '#2f6b45',
+  logBg: '#16291f',
+  logText: '#ece6d8',
+  logQuiet: '#93a092',
 };
 
 export const VERB_COLOURS: Record<string, string> = {
-  start: '#94a3b8',
-  read: '#7dd3fc',
-  rule: '#c4b5fd',
-  compute: '#fcd34d',
-  check: '#5eead4',
-  found: '#f9a8d4',
-  draft: '#a5b4fc',
-  revise: '#a5b4fc',
-  write: '#cbd5e1',
-  CONFLICT: '#fb923c',
+  start: '#a3ad9f',
+  read: '#a9cbdc',
+  rule: '#cbb9e3',
+  compute: '#e0bd74',
+  check: '#9fd3ae',
+  found: '#eaa99b',
+  draft: '#bfc6ec',
+  revise: '#bfc6ec',
+  write: '#ddd6c4',
+  CONFLICT: '#f2a65e',
 };
 
 export const FONT = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";

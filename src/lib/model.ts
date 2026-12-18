@@ -1,5 +1,5 @@
 /**
- * Single source of truth for every figure in the Groundwork demo.
+ * Single source of truth for every figure in the Fortuna demo.
  *
  * All household data is fictional. Alerts, KPIs, goals, charts, the brief and
  * the journal read their numbers from here; nothing else hard-codes a figure.
@@ -10,7 +10,7 @@
 // Links and snapshot
 // ---------------------------------------------------------------------------
 
-export const REPO_URL = 'https://github.com/zen-lizhen/groundwork-demo';
+export const REPO_URL = 'https://github.com/zen-lizhen/berth-fortuna';
 declare const __SOURCE_REF__: string | undefined;
 /** Commit the build came from (see vite.config.ts), so source links never break. */
 export const SOURCE_REF = typeof __SOURCE_REF__ === 'string' ? __SOURCE_REF__ : 'main';

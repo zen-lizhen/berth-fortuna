@@ -1,6 +1,6 @@
-# Groundwork — Household Finance Agent (Public Demo)
+# Fortuna by Berth — Household Finance Agent (Public Demo)
 
-Groundwork is a financial specialist agent that keeps a household's tax, portfolio and benefits setup optimized before
+Fortuna, from Berth, is a financial specialist agent that keeps a household's tax, portfolio and benefits setup optimized before
 the CPA or CFP® review. It checks continuously, shows its evidence and trade-offs, waits for the household's approval,
 and hands their professionals a brief to confirm.
 
@@ -67,7 +67,7 @@ npm run preview
 vercel --prod
 ```
 
-Live demo: https://groundwork-demo-henna.vercel.app
+Live demo: https://berth-fortuna.vercel.app
 
 ## License
 

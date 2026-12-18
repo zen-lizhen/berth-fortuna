@@ -17,7 +17,7 @@ function pickVoices(): Partial<Record<Speaker, SpeechSynthesisVoice>> {
   const all = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
   const used = new Set<string>();
   const chosen: Partial<Record<Speaker, SpeechSynthesisVoice>> = {};
-  (['groundwork', 'devon', 'maya'] as Speaker[]).forEach((speaker) => {
+  (['fortuna', 'devon', 'maya'] as Speaker[]).forEach((speaker) => {
     const prefs = VOICE_PREFERENCES[speaker].names;
     const match =
       prefs.map((name) => all.find((v) => v.name.startsWith(name) && !used.has(v.name))).find(Boolean) ??

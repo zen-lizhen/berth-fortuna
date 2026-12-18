@@ -9,7 +9,7 @@
 import { F } from './figures';
 
 export type Cut = 'short' | 'full';
-export type Speaker = 'maya' | 'devon' | 'groundwork';
+export type Speaker = 'maya' | 'devon' | 'fortuna';
 export type Person = 'maya' | 'devon' | 'anika' | 'rohan';
 export type Backdrop = 'house-dawn' | 'house-snow' | 'kitchen' | 'living' | 'dining';
 export type Layout = 'exterior' | 'split' | 'card';
@@ -127,7 +127,7 @@ export const SCENES: Scene[] = [
           {
             id: 's1-brief',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text:
               `Morning. Five things from last night's run. Two have deadlines: a tax-loss harvest (by Dec 31) and a ${F.withholdingGap} gap in your tax withholding (by Jan 15). ` +
               'Two can wait: Devon is missing part of his 401(k) match, and a childcare tax rule changed. ' +
@@ -171,21 +171,21 @@ export const SCENES: Scene[] = [
           {
             id: 's2-a1',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `Your employer matches every dollar you put in, up to ${F.matchCapPct} of your pay. You put in ${F.devonNowPct}, so you leave ${F.matchLeftBehind} a year on the table. Going to ${F.matchCapPct} costs about ${F.costPerPaycheckAt6} a paycheck after tax.`,
           },
           { id: 's2-q2', kind: 'chat', speaker: 'devon', text: 'What if I go to 10?' },
           {
             id: 's2-a2',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `Same match; it stops at ${F.matchCapPct}. Ten percent saves more for retirement, but costs ${F.costPerPaycheckAt10} a paycheck, and in a year your cash would cover ${F.cashMonthsAt10} months of spending instead of 6. That's a what-if. I haven't recorded anything.`,
           },
           { id: 's2-q3', kind: 'chat', speaker: 'devon', text: "Six. Let's do six." },
           {
             id: 's2-a3',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `I can't change your payroll; you can. Benefits portal, then Retirement, then ${F.matchCapPct}. I'll check your first January paystub to make sure it took.`,
           },
           { id: 's2-note', kind: 'note', text: 'Devon changes it himself in the benefits portal.' },
@@ -230,21 +230,21 @@ export const SCENES: Scene[] = [
           {
             id: 's3-a1',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `Yes. A 2025 law raised the Dependent Care FSA limit from ${F.dcfsaOldLimit} to ${F.dcfsaLimit}, starting this year. For 2026 you'll claim the childcare credit: ${F.credit2026}. Putting ${F.fsaElection} a year into the FSA through Devon's payroll would save about ${F.fsaTotal} instead. That's ${F.fsaGainOverCredit} more.`,
           },
           { id: 's3-q2', kind: 'chat', speaker: 'maya', text: 'Why is the credit so small?' },
           {
             id: 's3-a2',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `At your income it's ${F.creditRate} of up to ${F.creditCap} of care. The new law raised the rate for lower incomes, not yours.`,
           },
           { id: 's3-q3', kind: 'chat', speaker: 'maya', text: 'Can we sign up now?' },
           {
             id: 's3-a3',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: "Not easily. Devon's 2027 enrollment closed in November. Some events allow a mid-year change, like a new care provider; otherwise it waits for next fall. I've put it on the list for your CPA.",
           },
           { id: 's3-q4', kind: 'chat', speaker: 'maya', text: `And the ${F.withholdingGap} by January 15?` },
@@ -260,12 +260,12 @@ export const SCENES: Scene[] = [
           {
             id: 's3-a4',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `Because you earned over $150,000 last year, avoiding the underpayment penalty takes ${F.safeHarborPct} of last year's tax, not 100%. You're on track for ${F.withholdingPct}. The cleanest fix is ${F.withholdingGap} of extra withholding on Devon's Dec 24 paycheck: the IRS treats withholding as paid evenly all year. An estimated payment by January 15 also works, but may leave a small penalty for the earlier quarters.`,
           },
           { id: 's3-maya', kind: 'say', speaker: 'maya', text: 'Devon, can you change your withholding tonight?' },
           { id: 's3-devon', kind: 'say', speaker: 'devon', text: 'On it.', offscreen: true },
-          { id: 's3-a5', kind: 'chat', speaker: 'groundwork', text: "I'll check his Dec 24 paystub." },
+          { id: 's3-a5', kind: 'chat', speaker: 'fortuna', text: "I'll check his Dec 24 paystub." },
         ],
       },
     ],
@@ -314,7 +314,7 @@ export const SCENES: Scene[] = [
           {
             id: 's4-a1',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             short: `My first draft had a mistake. Buying VXUS in your Roth IRA would have cancelled the ${F.tlhLoss} loss for good. I've switched it to IXUS.`,
             text: `Before you place these: my first draft had a mistake. The rebalance bought VXUS in your Roth IRA, and that would have cancelled the ${F.tlhLoss} loss for good. I've switched it to IXUS, a similar fund on a different index. Also, turn off dividend reinvestment for VXUS in Devon's IRA before December 28.`,
           },
@@ -322,14 +322,14 @@ export const SCENES: Scene[] = [
           {
             id: 's4-a2',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `The harvest saves about ${F.tlhBenefit2026} on this year's taxes, and ${F.tlhCarryforward} carries forward. Your CPA should confirm IXUS counts as different; it's on the list.`,
           },
           {
             id: 's4-trades',
             kind: 'doc',
             variant: 'trades',
-            heading: 'TRADES FOR MAYA TO PLACE · Groundwork does not place trades',
+            heading: 'TRADES FOR MAYA TO PLACE · Fortuna does not place trades',
             lines: [
               `1. Joint taxable: sell ${F.tlhShares} VXUS (lot ${F.tlhLot}), by Dec 31; buy IXUS with the proceeds`,
               `2. Maya's Roth IRA: sell ${F.sellVgt} VGT; buy ${F.buyVti} VTI and ${F.buyIntl} IXUS`,
@@ -340,7 +340,7 @@ export const SCENES: Scene[] = [
           {
             id: 's4-a3',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `That's phase 1. After it, NVIDIA is still ${F.nvdaPhase1} of your portfolio. Phase 2 gets it to ${F.nvdaPhase2.replace('.0', '')}, but it means selling your NVIDIA and Apple shares.`,
           },
         ],
@@ -383,7 +383,7 @@ export const SCENES: Scene[] = [
           {
             id: 's5-a1',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             short: 'OK. Can I ask why?',
             text: 'OK. Can I ask why? It changes what I do next.',
           },
@@ -392,7 +392,7 @@ export const SCENES: Scene[] = [
           {
             id: 's5-a2',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             short: `Then you're accepting NVIDIA at ${F.nvdaPhase1}, over your ${F.capPct} limit: about ${F.techDropDifference} more lost in a 30% tech drop. An exception, or should I raise your limit?`,
             text: `Then here's what you're accepting. NVIDIA stays at ${F.nvdaPhase1} and Apple at ${F.aaplPhase1}, both over your ${F.capPct} limit. In a 30% tech drop you'd lose about ${F.techDropDifference} more. In return, no tax bill this year. Is this an exception, or should I raise your limit?`,
           },
@@ -400,7 +400,7 @@ export const SCENES: Scene[] = [
           {
             id: 's5-a3',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `Then that's how I'll write it. I won't bring it up again unless NVIDIA passes ${F.revisitPct} of your portfolio, about a ${F.riseToRevisit} rise, or at your March review.`,
           },
           { id: 's5-devon', kind: 'chat', speaker: 'devon', text: 'Fair.' },
@@ -450,7 +450,7 @@ export const SCENES: Scene[] = [
             variant: 'brief',
             heading: 'HOUSEHOLD BRIEF · Patel · Dec 18, 2026',
             lines: [
-              "Prepared by Groundwork, an AI agent, from the family's records",
+              "Prepared by Fortuna, Berth's AI agent, from the family's records",
               'Decided this week',
               `· Devon's 401(k) raised from ${F.devonNowPct} to ${F.matchCapPct} (Dec 17)`,
               `· ${F.withholdingGap} extra withholding on Devon's Dec 24 paycheck (Dec 17)`,
@@ -463,7 +463,7 @@ export const SCENES: Scene[] = [
               'Not tax, legal or investment advice. Every figure needs your review.',
             ],
           },
-          { id: 's6-a1', kind: 'chat', speaker: 'groundwork', text: "Here it is. You send it; I don't email anyone." },
+          { id: 's6-a1', kind: 'chat', speaker: 'fortuna', text: "Here it is. You send it; I don't email anyone." },
           { id: 's6-note', kind: 'note', text: 'Maya emails it to Priya herself.' },
         ],
       },
@@ -508,7 +508,7 @@ export const SCENES: Scene[] = [
           {
             id: 's7-a1',
             kind: 'chat',
-            speaker: 'groundwork',
+            speaker: 'fortuna',
             text: `Morning. Everything from December went through. Your 401(k) match is now ${F.matchPerPaycheckAfterRounded} a paycheck, and your withholding clears the ${F.safeHarborPct} line. VXUS is fine to buy again after January 17.`,
           },
           { id: 's7-note', kind: 'note', text: "Devon pockets the phone and picks up Rohan's lunchbox." },

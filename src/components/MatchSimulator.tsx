@@ -41,14 +41,14 @@ export const MatchSimulator: React.FC<MatchSimulatorProps> = ({
   const simReservePct = Math.min(100, (sim.reserve12MoSim / CASH_TARGET) * 100);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5">
+    <div className="rounded-xl border border-sand-200 bg-sand-50/80 p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-forest-700">
             <Sparkles className="h-3.5 w-3.5" />
             Take-home vs. reserve simulator
           </div>
-          <p className="mt-0.5 text-sm text-slate-700">
+          <p className="mt-0.5 text-sm text-sand-700">
             Try a different 401(k) rate for Devon before changing payroll.
           </p>
         </div>
@@ -62,8 +62,8 @@ export const MatchSimulator: React.FC<MatchSimulatorProps> = ({
                 onClick={() => onPreviewChange(preset.rate)}
                 className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   active
-                    ? 'bg-teal-700 text-white shadow-xs'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:border-teal-300 hover:text-teal-800'
+                    ? 'bg-forest-700 text-white shadow-xs'
+                    : 'border border-sand-300 bg-white text-sand-700 hover:border-forest-300 hover:text-forest-800'
                 }`}
               >
                 {preset.label} ({preset.rate}%)
@@ -79,7 +79,7 @@ export const MatchSimulator: React.FC<MatchSimulatorProps> = ({
         className={`mt-4 flex flex-col gap-2 rounded-lg px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between ${
           isPreview
             ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-300'
-            : 'bg-teal-50 text-teal-900 ring-1 ring-teal-200'
+            : 'bg-forest-50 text-forest-900 ring-1 ring-forest-200'
         }`}
       >
         <span className="flex items-start gap-1.5">
@@ -113,7 +113,7 @@ export const MatchSimulator: React.FC<MatchSimulatorProps> = ({
               onClick={onApply}
               disabled={applyLocked}
               title={applyLocked ? 'Reopen BEN-01 to change the approved rate' : undefined}
-              className="min-h-9 rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-9 rounded-lg bg-sand-900 px-3 py-1.5 font-semibold text-white hover:bg-sand-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Apply {previewRate.toFixed(1)}%
             </button>
@@ -127,14 +127,14 @@ export const MatchSimulator: React.FC<MatchSimulatorProps> = ({
       )}
 
       {/* Slider */}
-      <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4">
+      <div className="mt-4 rounded-lg border border-sand-200 bg-white p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <label htmlFor="devon-401k-slider" className="text-sm font-medium text-slate-800">
+          <label htmlFor="devon-401k-slider" className="text-sm font-medium text-sand-800">
             Devon’s 401(k) rate {isPreview && <span className="text-amber-700">(preview)</span>}
           </label>
           <div className="flex items-baseline gap-2">
-            <span className="tabular-nums text-2xl font-bold text-slate-900">{previewRate.toFixed(1)}%</span>
-            <span className="tabular-nums text-xs text-slate-600">
+            <span className="tabular-nums text-2xl font-bold text-sand-900">{previewRate.toFixed(1)}%</span>
+            <span className="tabular-nums text-xs text-sand-600">
               {usd(sim.simEmp)}/yr of {usd(PLAN_401K.limit2026)} limit
             </span>
           </div>
@@ -151,128 +151,128 @@ export const MatchSimulator: React.FC<MatchSimulatorProps> = ({
           className="advisor-slider mt-4 w-full"
         />
 
-        <div className="mt-2 flex justify-between text-xs font-medium text-slate-600 tabular-nums">
+        <div className="mt-2 flex justify-between text-xs font-medium text-sand-600 tabular-nums">
           <span>{PLAN_401K.devonCurrentPct}% now</span>
-          <span className="font-semibold text-teal-700">6% full match</span>
+          <span className="font-semibold text-forest-700">6% full match</span>
           <span>{PLAN_401K.maxPct}% max</span>
         </div>
       </div>
 
       {/* Live preview KPIs */}
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-600">Take-home</div>
+        <div className="rounded-lg border border-sand-200 bg-white p-3">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-sand-600">Take-home</div>
           <div
             className={`mt-1 tabular-nums text-lg font-bold ${
-              sim.perPaycheckTakeHomeChange < -250 ? 'text-amber-700' : 'text-slate-900'
+              sim.perPaycheckTakeHomeChange < -250 ? 'text-amber-700' : 'text-sand-900'
             }`}
           >
             {Math.round(sim.perPaycheckTakeHomeChange) === 0 ? '$0' : `${usd(sim.perPaycheckTakeHomeChange)}`}
-            <span className="text-xs font-medium text-slate-600"> /paycheck</span>
+            <span className="text-xs font-medium text-sand-600"> /paycheck</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-600 tabular-nums">
+          <div className="mt-0.5 text-[11px] text-sand-600 tabular-nums">
             {usd(sim.monthlyTakeHomeChange)}/mo after the pre-tax effect
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-600">Employer match gained</div>
-          <div className={`mt-1 tabular-nums text-lg font-bold ${sim.deltaMatch > 0 ? 'text-teal-700' : 'text-amber-700'}`}>
+        <div className="rounded-lg border border-sand-200 bg-white p-3">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-sand-600">Employer match gained</div>
+          <div className={`mt-1 tabular-nums text-lg font-bold ${sim.deltaMatch > 0 ? 'text-forest-700' : 'text-amber-700'}`}>
             {usdSigned(sim.deltaMatch)}/yr
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-600 tabular-nums">
+          <div className="mt-0.5 text-[11px] text-sand-600 tabular-nums">
             {sim.missedMatchRemaining > 0
               ? `${usd(sim.missedMatchRemaining)} still uncollected`
               : `All ${usd(sim.simMatch)} of match collected`}
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-600">Tax deferred</div>
-          <div className="mt-1 tabular-nums text-lg font-bold text-teal-700">{usd(sim.annualTaxDeferred)}/yr</div>
-          <div className="mt-0.5 text-[11px] text-slate-600">24% federal + 4.4% Colorado, taxed at withdrawal</div>
+        <div className="rounded-lg border border-sand-200 bg-white p-3">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-sand-600">Tax deferred</div>
+          <div className="mt-1 tabular-nums text-lg font-bold text-forest-700">{usd(sim.annualTaxDeferred)}/yr</div>
+          <div className="mt-0.5 text-[11px] text-sand-600">24% federal + 4.4% Colorado, taxed at withdrawal</div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-600">10-year difference</div>
-          <div className="mt-1 tabular-nums text-lg font-bold text-indigo-700">{usdSigned(roundTo100(sim.tenYearDelta))}</div>
-          <div className="mt-0.5 text-[11px] text-slate-600">Assumes 7% real return</div>
+        <div className="rounded-lg border border-sand-200 bg-white p-3">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-sand-600">10-year difference</div>
+          <div className="mt-1 tabular-nums text-lg font-bold text-gold-700">{usdSigned(roundTo100(sim.tenYearDelta))}</div>
+          <div className="mt-0.5 text-[11px] text-sand-600">Assumes 7% real return</div>
         </div>
       </div>
 
       {/* Trade-off bars */}
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-800">
+        <div className="rounded-lg border border-sand-200 bg-white p-3.5">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-sand-800">
             <span className="flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-teal-600" />
+              <TrendingUp className="h-3.5 w-3.5 text-forest-600" />
               Devon’s yearly 401(k) inflow
             </span>
-            <span className="tabular-nums text-teal-700">{usd(simTotalRet)}/yr</span>
+            <span className="tabular-nums text-forest-700">{usd(simTotalRet)}/yr</span>
           </div>
           <div className="mt-3 space-y-2.5">
             <div>
-              <div className="mb-1 flex justify-between text-[11px] text-slate-600">
+              <div className="mb-1 flex justify-between text-[11px] text-sand-600">
                 <span>Now ({PLAN_401K.devonCurrentPct}% + match)</span>
-                <span className="tabular-nums font-medium text-slate-800">{usd(currentTotalRet)}</span>
+                <span className="tabular-nums font-medium text-sand-800">{usd(currentTotalRet)}</span>
               </div>
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                <div className="bg-slate-400" style={{ width: `${(sim.currentEmp / maxAnnualBar) * 100}%` }} />
-                <div className="bg-slate-300" style={{ width: `${(sim.currentMatch / maxAnnualBar) * 100}%` }} />
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-sand-100">
+                <div className="bg-sand-400" style={{ width: `${(sim.currentEmp / maxAnnualBar) * 100}%` }} />
+                <div className="bg-sand-300" style={{ width: `${(sim.currentMatch / maxAnnualBar) * 100}%` }} />
               </div>
             </div>
             <div>
-              <div className="mb-1 flex justify-between text-[11px] text-slate-700">
+              <div className="mb-1 flex justify-between text-[11px] text-sand-700">
                 <span className="font-medium">At {previewRate.toFixed(1)}% + match</span>
-                <span className="tabular-nums font-semibold text-teal-700">
+                <span className="tabular-nums font-semibold text-forest-700">
                   {usd(simTotalRet)} ({usdSigned(simTotalRet - currentTotalRet)})
                 </span>
               </div>
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                <div className="bg-teal-600 transition-all duration-300" style={{ width: `${(sim.simEmp / maxAnnualBar) * 100}%` }} />
-                <div className="bg-emerald-400 transition-all duration-300" style={{ width: `${(sim.simMatch / maxAnnualBar) * 100}%` }} />
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-sand-100">
+                <div className="bg-forest-600 transition-all duration-300" style={{ width: `${(sim.simEmp / maxAnnualBar) * 100}%` }} />
+                <div className="bg-forest-400 transition-all duration-300" style={{ width: `${(sim.simMatch / maxAnnualBar) * 100}%` }} />
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+              <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-sand-600">
                 <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-teal-600" /> Devon ({usd(sim.simEmp)})
+                  <span className="h-2 w-2 rounded-full bg-forest-600" /> Devon ({usd(sim.simEmp)})
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" /> Employer ({usd(sim.simMatch)})
+                  <span className="h-2 w-2 rounded-full bg-forest-400" /> Employer ({usd(sim.simMatch)})
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-800">
+        <div className="rounded-lg border border-sand-200 bg-white p-3.5">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-sand-800">
             <span>Cash reserve in 12 months</span>
-            <span className={`tabular-nums ${cashRunwayTight ? 'text-amber-700' : 'text-slate-900'}`}>
+            <span className={`tabular-nums ${cashRunwayTight ? 'text-amber-700' : 'text-sand-900'}`}>
               {sim.reserve12MoMonths.toFixed(1)} of {HOUSEHOLD.targetCashMonths.toFixed(1)} months
             </span>
           </div>
           <div className="mt-3 space-y-2.5">
             <div>
-              <div className="mb-1 flex justify-between text-[11px] text-slate-600">
+              <div className="mb-1 flex justify-between text-[11px] text-sand-600">
                 <span>No change</span>
-                <span className="tabular-nums font-medium text-slate-800">
+                <span className="tabular-nums font-medium text-sand-800">
                   {usd(sim.reserve12MoBase)} ({sim.reserve12MoBaseMonths.toFixed(1)} mo)
                 </span>
               </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full bg-slate-300" style={{ width: `${baseReservePct}%` }} />
+              <div className="h-3 w-full overflow-hidden rounded-full bg-sand-100">
+                <div className="h-full bg-sand-300" style={{ width: `${baseReservePct}%` }} />
               </div>
             </div>
             <div>
-              <div className="mb-1 flex justify-between text-[11px] text-slate-700">
+              <div className="mb-1 flex justify-between text-[11px] text-sand-700">
                 <span className="font-medium">At {previewRate.toFixed(1)}%</span>
-                <span className="tabular-nums font-semibold text-slate-900">
+                <span className="tabular-nums font-semibold text-sand-900">
                   {usd(sim.reserve12MoSim)} ({sim.reserve12MoMonths.toFixed(1)} mo)
                 </span>
               </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="h-3 w-full overflow-hidden rounded-full bg-sand-100">
                 <div
-                  className={`h-full transition-all duration-300 ${cashRunwayTight ? 'bg-amber-500' : 'bg-indigo-600'}`}
+                  className={`h-full transition-all duration-300 ${cashRunwayTight ? 'bg-amber-500' : 'bg-gold-600'}`}
                   style={{ width: `${simReservePct}%` }}
                 />
               </div>
@@ -288,10 +288,10 @@ export const MatchSimulator: React.FC<MatchSimulatorProps> = ({
               </>
             ) : fullMatchReached ? (
               <>
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
-                <span className="text-slate-700">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" />
+                <span className="text-sand-700">
                   Collects the full employer match while cash still grows to{' '}
-                  <strong className="text-slate-900">{sim.reserve12MoMonths.toFixed(1)} months</strong> in 12 months.
+                  <strong className="text-sand-900">{sim.reserve12MoMonths.toFixed(1)} months</strong> in 12 months.
                 </span>
               </>
             ) : (

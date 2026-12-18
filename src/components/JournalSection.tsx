@@ -13,15 +13,15 @@ export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
   const filtered = filter === 'all' ? entries : entries.filter((entry) => entry.decision === filter);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+    <section className="rounded-2xl border border-sand-200 bg-white p-5 shadow-xs sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-forest-700">
             <BookOpen className="h-3.5 w-3.5" />
             Decision journal (simulated, this browser only)
           </div>
-          <h2 className="mt-1 text-lg font-bold text-slate-900">Every decision is yours, with the reason recorded</h2>
-          <p className="mt-0.5 text-xs text-slate-700">
+          <h2 className="mt-1 text-lg font-bold text-sand-900">Every decision is yours, with the reason recorded</h2>
+          <p className="mt-0.5 text-xs text-sand-700">
             Approving or dismissing an alert adds an entry here, for next tax season and your professionals. Entries are
             append-only in the product; in this demo they are saved in your browser and cleared by “Reset demo”.
           </p>
@@ -34,7 +34,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
               type="button"
               onClick={() => setFilter(tab)}
               className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                filter === tab ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900'
+                filter === tab ? 'bg-sand-900 text-white' : 'border border-sand-200 bg-sand-50 text-sand-700 hover:text-sand-900'
               }`}
             >
               {tab === 'all' ? `All (${entries.length})` : tab}
@@ -45,23 +45,23 @@ export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
 
       <div className="mt-5 space-y-3">
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-700">
+          <div className="rounded-xl border border-dashed border-sand-300 p-6 text-center text-xs text-sand-700">
             No entries match this filter yet. Approve or dismiss an alert to add one.
           </div>
         ) : (
           filtered.map((entry) => (
             <div
               key={entry.id}
-              className="flex flex-col gap-2 rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 sm:flex-row sm:items-start sm:justify-between"
+              className="flex flex-col gap-2 rounded-xl border border-sand-200/90 bg-sand-50/50 p-3.5 sm:flex-row sm:items-start sm:justify-between"
             >
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 shrink-0">
                   {entry.decision === 'Approved' ? (
-                    <CheckCircle2 className="h-4.5 w-4.5 text-teal-600" />
+                    <CheckCircle2 className="h-4.5 w-4.5 text-forest-600" />
                   ) : entry.decision === 'Dismissed' ? (
-                    <XCircle className="h-4.5 w-4.5 text-slate-500" />
+                    <XCircle className="h-4.5 w-4.5 text-sand-500" />
                   ) : entry.decision === 'Recorded' ? (
-                    <CircleDot className="h-4.5 w-4.5 text-indigo-600" />
+                    <CircleDot className="h-4.5 w-4.5 text-gold-600" />
                   ) : (
                     <RotateCcw className="h-4.5 w-4.5 text-amber-600" />
                   )}
@@ -69,38 +69,38 @@ export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-900">{entry.title}</span>
+                    <span className="text-sm font-semibold text-sand-900">{entry.title}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         entry.decision === 'Approved'
-                          ? 'bg-teal-100 text-teal-800'
+                          ? 'bg-forest-100 text-forest-800'
                           : entry.decision === 'Recorded'
-                          ? 'bg-indigo-100 text-indigo-800'
+                          ? 'bg-gold-100 text-gold-800'
                           : entry.decision === 'Dismissed'
-                          ? 'bg-slate-200 text-slate-800'
+                          ? 'bg-sand-200 text-sand-800'
                           : 'bg-amber-100 text-amber-900'
                       }`}
                     >
                       {entry.decision}
                     </span>
                     {entry.professionalFlag && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-800 ring-1 ring-indigo-200">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gold-50 px-2 py-0.5 text-[11px] font-semibold text-gold-800 ring-1 ring-gold-200">
                         <UserCheck className="h-3 w-3" />
                         Confirm with {entry.professionalFlag}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-700">{entry.rationale}</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-700">
+                  <p className="mt-1 text-xs leading-relaxed text-sand-700">{entry.rationale}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-sand-700">
                     <span>By {entry.actor}</span>
                     <span aria-hidden>·</span>
-                    <span className="font-semibold text-teal-800">{entry.estimatedImpact}</span>
+                    <span className="font-semibold text-forest-800">{entry.estimatedImpact}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2 text-[11px] text-slate-700 sm:flex-col sm:items-end">
-                <span className="font-mono-code rounded bg-white px-2 py-0.5 text-[11px] text-slate-700 ring-1 ring-slate-200">{entry.ref}</span>
+              <div className="flex shrink-0 items-center gap-2 text-[11px] text-sand-700 sm:flex-col sm:items-end">
+                <span className="font-mono-code rounded bg-white px-2 py-0.5 text-[11px] text-sand-700 ring-1 ring-sand-200">{entry.ref}</span>
                 <span className="tabular-nums">{entry.timestamp}</span>
               </div>
             </div>

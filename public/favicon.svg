@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+<rect x="-50" y="-50" width="100" height="100" rx="22" fill="#f7f4ec"/>
+<circle r="33" fill="none" stroke="#1f3b2d" stroke-width="4"/>
+<polygon points="0.00,0.00 20.51,20.51 9.24,3.83" fill="#6b8a74"/>
+<polygon points="0.00,0.00 20.51,20.51 3.83,9.24" fill="#1f3b2d"/>
+<polygon points="0.00,0.00 -20.51,-20.51 -9.24,-3.83" fill="#6b8a74"/>
+<polygon points="0.00,0.00 -20.51,-20.51 -3.83,-9.24" fill="#1f3b2d"/>
+<polygon points="0.00,0.00 28.28,-28.28 3.83,-9.24" fill="#c39a55"/>
+<polygon points="0.00,0.00 28.28,-28.28 9.24,-3.83" fill="#8f6d33"/>
+<polygon points="0.00,0.00 -28.28,28.28 -3.83,9.24" fill="#c39a55"/>
+<polygon points="0.00,0.00 -28.28,28.28 -9.24,3.83" fill="#8f6d33"/>
+<polygon points="0.00,0.00 0.00,-46.00 -3.83,-9.24" fill="#1f3b2d"/>
+<polygon points="0.00,0.00 0.00,-46.00 3.83,-9.24" fill="#6b8a74"/>
+<polygon points="0.00,0.00 46.00,-0.00 9.24,-3.83" fill="#1f3b2d"/>
+<polygon points="0.00,0.00 46.00,-0.00 9.24,3.83" fill="#6b8a74"/>
+<polygon points="0.00,0.00 0.00,46.00 3.83,9.24" fill="#1f3b2d"/>
+<polygon points="0.00,0.00 0.00,46.00 -3.83,9.24" fill="#6b8a74"/>
+<polygon points="0.00,0.00 -46.00,0.00 -9.24,3.83" fill="#1f3b2d"/>
+<polygon points="0.00,0.00 -46.00,0.00 -9.24,-3.83" fill="#6b8a74"/>
+<circle r="4.5" fill="#f7f4ec" stroke="#1f3b2d" stroke-width="1.8"/>
+</svg>

@@ -6,7 +6,8 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Player, type PlayerRef, type RenderPoster } from '@remotion/player';
-import { ArrowRight, Boxes, Calculator, Play, RotateCcw, Sprout } from 'lucide-react';
+import { ArrowRight, Boxes, Calculator, Play, RotateCcw } from 'lucide-react';
+import { BerthWordmark, CompassMark } from '../brand/Marks';
 import { Film, type FilmProps } from '../film/Film';
 import { attachSpeech } from '../film/speech';
 import { LAYOUTS, SKINS, type Orientation, type SkinId } from '../film/theme';
@@ -88,42 +89,43 @@ export const FilmPage: React.FC = () => {
           alignItems: 'center',
           justifyContent: 'center',
           gap: 18,
-          background: 'radial-gradient(ellipse at 50% 40%, rgba(19,35,59,0.92) 0%, rgba(11,18,32,0.97) 75%)',
-          color: '#f8fafc',
+          background: 'radial-gradient(ellipse at 50% 40%, rgba(39,69,47,0.93) 0%, rgba(20,38,28,0.97) 75%)',
+          color: '#f7f2e6',
           pointerEvents: 'none',
           textAlign: 'center',
           padding: 24,
         }}
       >
-        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-teal-500 shadow-lg sm:h-24 sm:w-24">
-          <Play className="ml-1 h-9 w-9 fill-white text-white sm:h-11 sm:w-11" />
+        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gold-500 shadow-lg sm:h-24 sm:w-24">
+          <Play className="ml-1 h-9 w-9 fill-forest-950 text-forest-950 sm:h-11 sm:w-11" />
         </span>
-        <span className="text-lg font-semibold sm:text-2xl">Watch Groundwork at work</span>
-        <span className="text-sm text-slate-300 sm:text-base">A {minutes(cut)}-minute film · sound on · fictional family</span>
+        <span className="flex items-center gap-2.5 text-lg font-semibold sm:text-2xl">
+          <CompassMark size={34} tone="dark" /> Watch Fortuna at work
+        </span>
+        <span className="text-sm text-sand-300 sm:text-base">A {minutes(cut)}-minute film · sound on · fictional family</span>
       </div>
     ),
     [cut]
   );
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-[#F7F4EC] text-sand-900">
+      <header className="border-b border-sand-200 bg-[#F2EEE5]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <a href="#/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-              <Sprout className="h-5 w-5" />
-            </span>
+          <a href="#/" className="flex items-center gap-3 text-forest-800" aria-label="Berth: Fortuna, a household finance agent">
+            <BerthWordmark height={22} />
+            <span className="h-7 w-px bg-sand-300" aria-hidden />
             <span>
-              <span className="font-serif-editorial block text-xl font-semibold leading-tight">Groundwork</span>
-              <span className="block text-[11px] text-slate-600">A household finance agent · public demo</span>
+              <span className="font-serif-editorial block text-lg font-medium leading-tight">Fortuna</span>
+              <span className="block text-[11px] text-sand-600">A household finance agent · public demo</span>
             </span>
           </a>
-          <span className="text-xs text-slate-600">Fictional household · no login · not advice</span>
+          <span className="text-xs text-sand-600">Fictional household · no login · not advice</span>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-0 pb-14 pt-0 sm:px-6 sm:pt-8">
-        <div className="relative overflow-hidden bg-slate-950 shadow-xl sm:rounded-2xl">
+        <div className="relative overflow-hidden bg-sand-950 shadow-xl sm:rounded-2xl">
           <Player
             key={cut}
             ref={player}
@@ -152,14 +154,14 @@ export const FilmPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => playCut('full')}
-                    className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-teal-500 px-6 text-base font-semibold text-white shadow-lg hover:bg-teal-400 sm:text-lg"
+                    className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-gold-500 px-6 text-base font-semibold text-forest-950 shadow-lg hover:bg-gold-400 sm:text-lg"
                   >
-                    <Play className="h-5 w-5 fill-white" /> Watch the full film ({minutes('full')} min)
+                    <Play className="h-5 w-5 fill-forest-950" /> Watch the full film ({minutes('full')} min)
                   </button>
                   <button
                     type="button"
                     onClick={() => playCut('short')}
-                    className="pointer-events-auto inline-flex min-h-11 items-center gap-2 px-3 text-sm text-slate-300 hover:text-white"
+                    className="pointer-events-auto inline-flex min-h-11 items-center gap-2 px-3 text-sm text-sand-300 hover:text-white"
                   >
                     <RotateCcw className="h-4 w-4" /> Replay the 1-minute cut
                   </button>
@@ -178,8 +180,8 @@ export const FilmPage: React.FC = () => {
         </div>
 
         <section className="mt-6 px-4 sm:px-0">
-          <p className="max-w-3xl text-base leading-relaxed text-slate-700 sm:text-lg">
-            Groundwork is a specialist agent that lives inside a family's everyday AI assistant. It reads their records overnight, applies
+          <p className="max-w-3xl text-base leading-relaxed text-sand-700 sm:text-lg">
+            Fortuna, from Berth, is a specialist agent that lives inside a family's everyday AI assistant. It reads their records overnight, applies
             cited tax rules, checks its own plans, and remembers what they decided and why. The family makes every call, and it never moves
             money.
           </p>
@@ -194,12 +196,12 @@ export const FilmPage: React.FC = () => {
               href="#/architecture"
               icon={<Boxes className="h-5 w-5" />}
               title="Open architecture"
-              body="How Groundwork is built: skills, rule files and the household ledger, with links to the code."
+              body="How Fortuna is built: skills, rule files and the household ledger, with links to the code."
             />
           </div>
-          <p className="mt-6 text-xs leading-relaxed text-slate-500">
+          <p className="mt-6 text-xs leading-relaxed text-sand-500">
             The Patels and their records are fictional. Nothing here is tax, legal or investment advice. Voices are AI-generated text-to-speech.
-            Code: <a className="underline hover:text-slate-700" href={REPO_URL}>{REPO_URL.replace('https://', '')}</a>
+            Code: <a className="underline hover:text-sand-700" href={REPO_URL}>{REPO_URL.replace('https://', '')}</a>
           </p>
         </section>
       </main>
@@ -210,15 +212,15 @@ export const FilmPage: React.FC = () => {
 const EntryCard: React.FC<{ href: string; icon: React.ReactNode; title: string; body: string }> = ({ href, icon, title, body }) => (
   <a
     href={href}
-    className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-teal-300 hover:shadow-sm"
+    className="group flex items-start gap-3 rounded-xl border border-sand-200 bg-white p-4 shadow-xs transition hover:border-forest-300 hover:shadow-sm"
   >
-    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">{icon}</span>
+    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest-50 text-forest-700">{icon}</span>
     <span className="min-w-0">
-      <span className="flex items-center gap-1.5 text-base font-semibold text-slate-900">
+      <span className="flex items-center gap-1.5 text-base font-semibold text-sand-900">
         {title}
-        <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-teal-700" />
+        <ArrowRight className="h-4 w-4 text-sand-400 transition group-hover:translate-x-0.5 group-hover:text-forest-700" />
       </span>
-      <span className="mt-1 block text-sm leading-snug text-slate-600">{body}</span>
+      <span className="mt-1 block text-sm leading-snug text-sand-600">{body}</span>
     </span>
   </a>
 );

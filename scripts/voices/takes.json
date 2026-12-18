@@ -3,7 +3,7 @@
   "takes": [
     {
       "take": "groundwork-1",
-      "speaker": "groundwork",
+      "speaker": "fortuna",
       "voice": "Kore",
       "pacing": "Measured",
       "delivery": "Balanced",
@@ -38,7 +38,7 @@
     },
     {
       "take": "groundwork-2",
-      "speaker": "groundwork",
+      "speaker": "fortuna",
       "voice": "Kore",
       "pacing": "Measured",
       "delivery": "Balanced",
@@ -77,7 +77,7 @@
     },
     {
       "take": "groundwork-3",
-      "speaker": "groundwork",
+      "speaker": "fortuna",
       "voice": "Kore",
       "pacing": "Measured",
       "delivery": "Balanced",
