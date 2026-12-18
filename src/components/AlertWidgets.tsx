@@ -7,13 +7,13 @@ export const TaxCreditCompareWidget: React.FC = () => {
   const d = DEPENDENT_CARE;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+    <div className="rounded-xl border border-sand-200 bg-sand-50/80 p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-forest-700">
           <FileSpreadsheet className="h-3.5 w-3.5" />
           2026 credit vs. next plan year’s Dependent Care FSA
         </div>
-        <div className="inline-flex self-start rounded-lg border border-slate-300 bg-white p-0.5">
+        <div className="inline-flex self-start rounded-lg border border-sand-300 bg-white p-0.5">
           {(
             [
               ['2026', '2026 return (credit)'],
@@ -25,7 +25,7 @@ export const TaxCreditCompareWidget: React.FC = () => {
               type="button"
               onClick={() => setView(key)}
               className={`min-h-9 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                view === key ? 'bg-teal-700 text-white' : 'text-slate-700 hover:text-slate-900'
+                view === key ? 'bg-forest-700 text-white' : 'text-sand-700 hover:text-sand-900'
               }`}
             >
               {label}
@@ -36,50 +36,50 @@ export const TaxCreditCompareWidget: React.FC = () => {
 
       {view === '2026' ? (
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border border-slate-200 bg-white p-3">
-            <div className="text-[11px] font-medium text-slate-600">Childcare paid in 2026</div>
-            <div className="mt-1 tabular-nums text-lg font-bold text-slate-900">{usd(d.careSpend)}</div>
-            <div className="text-[11px] text-slate-600">
+          <div className="rounded-lg border border-sand-200 bg-white p-3">
+            <div className="text-[11px] font-medium text-sand-600">Childcare paid in 2026</div>
+            <div className="mt-1 tabular-nums text-lg font-bold text-sand-900">{usd(d.careSpend)}</div>
+            <div className="text-[11px] text-sand-600">
               {d.provider} · {d.payments} payments
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-3">
-            <div className="text-[11px] font-medium text-slate-600">Credit formula (2 children)</div>
-            <div className="mt-1 tabular-nums text-lg font-bold text-slate-900">
+          <div className="rounded-lg border border-sand-200 bg-white p-3">
+            <div className="text-[11px] font-medium text-sand-600">Credit formula (2 children)</div>
+            <div className="mt-1 tabular-nums text-lg font-bold text-sand-900">
               {usd(d.creditExpenseCap)} × {Math.round(d.creditRate * 100)}%
             </div>
-            <div className="text-[11px] text-slate-600">Expense cap × rate at this income</div>
+            <div className="text-[11px] text-sand-600">Expense cap × rate at this income</div>
           </div>
-          <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-3">
-            <div className="text-[11px] font-semibold text-teal-800">2026 credit</div>
-            <div className="mt-1 tabular-nums text-lg font-bold text-teal-700">{usdSigned(d.credit2026)}</div>
-            <div className="text-[11px] text-teal-900">Lowers 2026 federal tax</div>
+          <div className="rounded-lg border border-forest-200 bg-forest-50/60 p-3">
+            <div className="text-[11px] font-semibold text-forest-800">2026 credit</div>
+            <div className="mt-1 tabular-nums text-lg font-bold text-forest-700">{usdSigned(d.credit2026)}</div>
+            <div className="text-[11px] text-forest-900">Lowers 2026 federal tax</div>
           </div>
         </div>
       ) : (
         <>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <div className="text-[11px] font-medium text-slate-600">FSA election (limit {usd(d.dcfsaLimit)})</div>
-              <div className="mt-1 tabular-nums text-lg font-bold text-slate-900">{usd(d.dcfsaElection)}</div>
-              <div className="text-[11px] text-slate-600">
+            <div className="rounded-lg border border-sand-200 bg-white p-3">
+              <div className="text-[11px] font-medium text-sand-600">FSA election (limit {usd(d.dcfsaLimit)})</div>
+              <div className="mt-1 tabular-nums text-lg font-bold text-sand-900">{usd(d.dcfsaElection)}</div>
+              <div className="text-[11px] text-sand-600">
                 Saves {usd(d.dcfsaIncomeTax)} income tax + {usd(d.dcfsaFica)} payroll tax
               </div>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <div className="text-[11px] font-medium text-slate-600">Credit left over</div>
-              <div className="mt-1 tabular-nums text-lg font-bold text-slate-900">{usd(d.creditLeftAfterDcfsa)}</div>
-              <div className="text-[11px] text-slate-600">
+            <div className="rounded-lg border border-sand-200 bg-white p-3">
+              <div className="text-[11px] font-medium text-sand-600">Credit left over</div>
+              <div className="mt-1 tabular-nums text-lg font-bold text-sand-900">{usd(d.creditLeftAfterDcfsa)}</div>
+              <div className="text-[11px] text-sand-600">
                 The FSA covers more than the credit’s {usd(d.creditExpenseCap)} cap
               </div>
             </div>
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3">
-              <div className="text-[11px] font-semibold text-indigo-800">Total per year</div>
-              <div className="mt-1 tabular-nums text-lg font-bold text-indigo-700">≈{usd(d.dcfsaTotal)}/yr</div>
-              <div className="text-[11px] text-indigo-900">{usdSigned(DCFSA_GAIN_OVER_CREDIT)}/yr vs. the credit alone</div>
+            <div className="rounded-lg border border-gold-200 bg-gold-50/60 p-3">
+              <div className="text-[11px] font-semibold text-gold-800">Total per year</div>
+              <div className="mt-1 tabular-nums text-lg font-bold text-gold-700">≈{usd(d.dcfsaTotal)}/yr</div>
+              <div className="text-[11px] text-gold-900">{usdSigned(DCFSA_GAIN_OVER_CREDIT)}/yr vs. the credit alone</div>
             </div>
           </div>
-          <p className="mt-2.5 text-xs text-slate-700">
+          <p className="mt-2.5 text-xs text-sand-700">
             The FSA limit rose from {usd(d.oldDcfsaLimit)} to {usd(d.dcfsaLimit)} for plan years starting in 2026. Most
             2027 enrollment windows closed in November, so this likely applies from plan year 2028 unless a
             qualifying life event allows a mid-year change.
@@ -101,8 +101,8 @@ export const TlhSwapWidget: React.FC = () => {
   ];
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700">
+    <div className="rounded-xl border border-sand-200 bg-sand-50/80 p-4">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-forest-700">
         <ShieldCheck className="h-3.5 w-3.5" />
         Lot swap and wash-sale guard (6 accounts + pending proposals)
       </div>
@@ -111,33 +111,33 @@ export const TlhSwapWidget: React.FC = () => {
         <div className="flex-1 rounded-lg border border-rose-200 bg-white p-3">
           <div className="flex items-center justify-between">
             <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold uppercase text-rose-700">Sell (specific lot)</span>
-            <span className="font-mono-code text-[11px] text-slate-600">Lot #{TLH.lot}</span>
+            <span className="font-mono-code text-[11px] text-sand-600">Lot #{TLH.lot}</span>
           </div>
           <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="text-base font-bold text-slate-900">VXUS</span>
+            <span className="text-base font-bold text-sand-900">VXUS</span>
             <span className="tabular-nums text-sm font-bold text-rose-700">-{usd(TLH.loss)} loss</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-600 tabular-nums">
+          <div className="mt-0.5 text-[11px] text-sand-600 tabular-nums">
             {TLH.shares} sh · cost ${TLH.basisPerShare.toFixed(2)} → ${TLH.pricePerShare.toFixed(2)} · FTSE index
           </div>
         </div>
 
         <div className="flex justify-center">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sand-200 bg-white text-sand-600">
             <ArrowRight className="h-4 w-4 rotate-90 sm:rotate-0" />
           </div>
         </div>
 
-        <div className="flex-1 rounded-lg border border-teal-200 bg-white p-3">
+        <div className="flex-1 rounded-lg border border-forest-200 bg-white p-3">
           <div className="flex items-center justify-between">
-            <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-bold uppercase text-teal-700">Buy similar fund</span>
-            <span className="text-[11px] font-medium text-teal-700">Different index</span>
+            <span className="rounded bg-forest-50 px-1.5 py-0.5 text-[11px] font-bold uppercase text-forest-700">Buy similar fund</span>
+            <span className="text-[11px] font-medium text-forest-700">Different index</span>
           </div>
           <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="text-base font-bold text-slate-900">IXUS</span>
-            <span className="tabular-nums text-sm font-bold text-teal-700">≈{usd(TLH.proceeds)}</span>
+            <span className="text-base font-bold text-sand-900">IXUS</span>
+            <span className="tabular-nums text-sm font-bold text-forest-700">≈{usd(TLH.proceeds)}</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-600">MSCI ACWI ex-USA IMI index</div>
+          <div className="mt-0.5 text-[11px] text-sand-600">MSCI ACWI ex-USA IMI index</div>
         </div>
       </div>
 
@@ -146,16 +146,16 @@ export const TlhSwapWidget: React.FC = () => {
           <div
             key={acc.name}
             className={`flex items-start gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] ${
-              acc.warn ? 'border-amber-200 bg-amber-50/80 text-amber-900' : 'border-slate-200 bg-white text-slate-700'
+              acc.warn ? 'border-amber-200 bg-amber-50/80 text-amber-900' : 'border-sand-200 bg-white text-sand-700'
             }`}
           >
             {acc.warn ? (
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
             ) : (
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" />
             )}
             <div className="min-w-0">
-              <div className="font-semibold text-slate-900">{acc.name}</div>
+              <div className="font-semibold text-sand-900">{acc.name}</div>
               <div>{acc.status}</div>
             </div>
           </div>

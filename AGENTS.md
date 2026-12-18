@@ -1,4 +1,4 @@
-# Agent Rules — groundwork-demo
+# Agent Rules — berth-fortuna
 
 ## Deployment Policy
 - **Do NOT enable Vercel GitHub auto-deployment** (do not connect the GitHub repository to Vercel for automatic builds/deploys).

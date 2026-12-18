@@ -32,11 +32,11 @@ function Router() {
     window.scrollTo(0, 0);
   }, [onFilm]);
   useEffect(() => {
-    document.title = onFilm ? 'Groundwork · a household finance agent, in a short film' : 'Groundwork · the numbers and architecture';
+    document.title = onFilm ? 'Fortuna by Berth · a household finance agent, in a short film' : 'Fortuna by Berth · the numbers and architecture';
   }, [onFilm]);
   if (onFilm) return <FilmPage />;
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F6F7F9]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F7F4EC]" />}>
       <App tab={tab} />
     </Suspense>
   );

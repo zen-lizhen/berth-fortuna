@@ -188,7 +188,7 @@ export function buildAlerts(appliedRatePct: number): AgentAlert[] {
       ],
       actionTitle: `Raise Devon's 401(k) contribution from ${ratePct(PLAN_401K.devonCurrentPct)} to ${ratePct(appliedRatePct)}`,
       actionSteps: [
-        "Log in to the employer's HR or 401(k) portal yourself. Groundwork never holds passwords.",
+        "Log in to the employer's HR or 401(k) portal yourself. Fortuna never holds passwords.",
         `Change the pre-tax contribution from ${ratePct(PLAN_401K.devonCurrentPct)} to ${ratePct(appliedRatePct)} starting next pay cycle. At most one 2026 paycheck remains, so most of the value lands in 2027.`,
         `On the next paystub, check the employer match goes from ${usd(s.matchPerPaycheckNow)} to ${usd(s.matchPerPaycheckSim)} per paycheck.`,
       ],

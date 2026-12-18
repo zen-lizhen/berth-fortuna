@@ -1,15 +1,17 @@
 /**
- * What the family sees: the assistant (in one of three made-up designs), the
- * Groundwork work log, and the cards that slide up when it writes something.
- * No design copies a real product's name, logo or interface.
+ * What the family sees: their assistant (in one of three made-up designs) with
+ * Fortuna, Berth's agent, working inside it; Fortuna's work log; and the cards
+ * that slide up when it writes something. The assistant keeps its own look;
+ * only Fortuna wears Berth's colours. No design copies a real product.
  */
 import React from 'react';
 import { Mic } from 'lucide-react';
 import type { LogLine, Speaker } from './script';
 import { C, FONT, MONO, VERB_COLOURS, ease, ramp, type Box, type SkinId } from './theme';
 import { AGENT_THINKING_FRAMES, MEMORY_LINE_FRAMES } from './timeline';
+import { CompassMark } from '../brand/Marks';
 
-const NAMES: Record<Speaker, string> = { maya: 'Maya', devon: 'Devon', groundwork: 'Groundwork' };
+const NAMES: Record<Speaker, string> = { maya: 'Maya', devon: 'Devon', fortuna: 'Fortuna' };
 
 export interface ShownMessage {
   id: string;
@@ -147,21 +149,21 @@ const LaptopSidebar = () => (
 const Message: React.FC<{ m: ShownMessage; skin: SkinId; font: number }> = ({ m, skin, font }) => {
   const s = SKIN_STYLE[skin];
   const shown = ease(ramp(m.age, 0, 9));
-  const agent = m.speaker === 'groundwork';
+  const agent = m.speaker === 'fortuna';
   const thinking = agent && m.age < AGENT_THINKING_FRAMES;
   const label = agent ? null : (
     <div style={{ fontSize: font * 0.55, color: C.quiet, fontWeight: 600, textAlign: 'right', marginBottom: 4 }}>{NAMES[m.speaker]}</div>
   );
   return (
     <div style={{ opacity: shown, transform: `translateY(${(1 - shown) * 18}px)`, display: 'flex', flexDirection: 'column', alignItems: agent ? 'flex-start' : 'flex-end' }}>
-      {agent ? <GroundworkChip font={font} /> : label}
+      {agent ? <FortunaChip font={font} /> : label}
       <div
         style={{
           maxWidth: agent ? '96%' : '84%',
           background: agent ? s.agentBg : s.userBg,
           color: agent ? s.agentInk : s.userInk,
           border: agent ? `1px solid ${s.agentBorder}` : 'none',
-          borderLeft: agent && skin === 'laptop' ? `5px solid ${C.teal}` : undefined,
+          borderLeft: agent && skin === 'laptop' ? `5px solid ${C.forest}` : undefined,
           borderRadius: s.radius,
           padding: agent && skin === 'laptop' ? '4px 0 4px 18px' : '12px 20px',
           fontSize: font,
@@ -175,23 +177,24 @@ const Message: React.FC<{ m: ShownMessage; skin: SkinId; font: number }> = ({ m,
   );
 };
 
-const GroundworkChip: React.FC<{ font: number }> = ({ font }) => (
+const FortunaChip: React.FC<{ font: number }> = ({ font }) => (
   <div
     style={{
       display: 'inline-flex',
       alignItems: 'center',
-      gap: 8,
+      gap: 7,
       fontSize: font * 0.55,
       fontWeight: 700,
-      color: C.teal,
-      background: C.tealSoft,
+      color: C.forest,
+      background: C.forestSoft,
       borderRadius: 999,
-      padding: '3px 12px',
+      padding: '3px 13px 3px 5px',
       marginBottom: 6,
     }}
   >
-    <span style={{ width: 9, height: 9, borderRadius: 5, background: C.teal }} />
-    Groundwork
+    <CompassMark size={font * 0.95} />
+    Fortuna
+    <span style={{ fontWeight: 500, color: C.quiet }}>by Berth</span>
   </div>
 );
 
@@ -210,15 +213,15 @@ const InputBar: React.FC<{ skin: SkinId; font: number; listening: boolean; frame
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        border: `2px solid ${listening ? C.teal : '#e2e8f0'}`,
+        border: `2px solid ${listening ? C.assistant : '#e2e8f0'}`,
         borderRadius: 999,
         padding: '10px 18px',
         background: '#ffffff',
         fontSize: font * 0.66,
-        color: listening ? C.teal : C.quiet,
+        color: listening ? C.assistant : C.quiet,
       }}
     >
-      <Mic size={font * 0.8} color={listening ? C.teal : C.quiet} style={{ opacity: listening ? 0.6 + 0.4 * Math.abs(Math.sin(frame / 5)) : 1 }} />
+      <Mic size={font * 0.8} color={listening ? C.assistant : C.quiet} style={{ opacity: listening ? 0.6 + 0.4 * Math.abs(Math.sin(frame / 5)) : 1 }} />
       {listening ? 'Listening…' : 'Ask about your household money'}
     </div>
   </div>
@@ -249,26 +252,28 @@ export const WorkLog: React.FC<{ box: Box; font: number; lines: ShownLogLine[]; 
         width: box.w,
         height: box.h,
         boxSizing: 'border-box',
-        background: 'rgba(11,18,32,0.94)',
+        background: 'rgba(22,41,31,0.96)',
         borderRadius: 22,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        boxShadow: '0 18px 40px rgba(2,6,23,0.35)',
+        boxShadow: '0 18px 40px rgba(12,24,17,0.35)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: `${font * 0.8}px ${font}px`, borderBottom: '1px solid #1e293b', fontFamily: FONT }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: `${font * 0.8}px ${font}px`, borderBottom: '1px solid #2b4536', fontFamily: FONT }}>
+        <CompassMark size={font * 1.35} tone="dark" />
+        <span style={{ color: '#f7f2e6', fontWeight: 700, fontSize: font * 0.95 }}>Fortuna</span>
+        <span style={{ color: C.logQuiet, fontSize: font * 0.85 }}>{title}</span>
         <span
           style={{
-            width: font * 0.5,
-            height: font * 0.5,
+            marginLeft: 'auto',
+            width: font * 0.45,
+            height: font * 0.45,
             borderRadius: 99,
-            background: active ? '#2dd4bf' : '#334155',
-            boxShadow: active ? `0 0 ${6 + 6 * Math.abs(Math.sin(frame / 6))}px #2dd4bf` : 'none',
+            background: active ? '#d4ae68' : '#3b5446',
+            boxShadow: active ? `0 0 ${6 + 6 * Math.abs(Math.sin(frame / 6))}px #d4ae68` : 'none',
           }}
         />
-        <span style={{ color: '#f1f5f9', fontWeight: 700, fontSize: font * 0.95 }}>Groundwork</span>
-        <span style={{ color: C.logQuiet, fontSize: font * 0.85 }}>{title}</span>
       </div>
       {/* Lines start at the top; once they overflow, the newest stay in view. */}
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden', padding: `${font * 0.6}px ${font * 0.9}px` }}>
@@ -297,8 +302,8 @@ const LogRow: React.FC<{ line: ShownLogLine; font: number }> = ({ line, font }) 
         transformOrigin: 'left center',
         borderRadius: 10,
         padding: highlight ? `${font * 0.35}px ${font * 0.5}px` : 0,
-        background: conflict ? `rgba(251,146,60,${0.18 * flash})` : line.emphasis ? 'rgba(94,234,212,0.12)' : 'transparent',
-        borderLeft: highlight ? `4px solid ${conflict ? '#fb923c' : '#5eead4'}` : '4px solid transparent',
+        background: conflict ? `rgba(242,166,94,${0.18 * flash})` : line.emphasis ? 'rgba(212,174,104,0.14)' : 'transparent',
+        borderLeft: highlight ? `4px solid ${conflict ? '#f2a65e' : '#d4ae68'}` : '4px solid transparent',
         fontFamily: MONO,
       }}
     >
@@ -306,7 +311,7 @@ const LogRow: React.FC<{ line: ShownLogLine; font: number }> = ({ line, font }) 
         <span>{line.t}</span>
         <span style={{ color: VERB_COLOURS[line.verb] ?? '#cbd5e1', fontWeight: 700 }}>{line.verb}</span>
       </div>
-      <div style={{ fontSize: font, lineHeight: 1.35, color: conflict ? '#fed7aa' : tick ? '#bbf7d0' : C.logText, fontFamily: FONT }}>{line.text}</div>
+      <div style={{ fontSize: font, lineHeight: 1.35, color: conflict ? '#fbd6ad' : tick ? '#c6e6cf' : C.logText, fontFamily: FONT }}>{line.text}</div>
     </div>
   );
 };
@@ -325,9 +330,9 @@ export const MemoryCard: React.FC<{ box: Box; font: number; heading: string; lin
   const shown = ease(ramp(age, 0, 12)) * (1 - out);
   return (
     <Overlay box={box} shown={shown}>
-      <div style={{ borderLeft: `10px solid ${C.teal}`, padding: `${font * 0.8}px ${font}px`, fontFamily: FONT }}>
+      <div style={{ borderLeft: `10px solid ${C.gold}`, padding: `${font * 0.8}px ${font}px`, fontFamily: FONT }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: font * 0.5 }}>
-          <span style={{ fontSize: font * 0.7, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', color: C.teal }}>Household memory</span>
+          <span style={{ fontSize: font * 0.7, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', color: C.forest }}>Household memory</span>
           <span style={{ fontSize: font * 0.62, color: C.green, fontWeight: 600, opacity: ramp(age, 10 + lines.length * MEMORY_LINE_FRAMES, 10) }}>✓ written</span>
         </div>
         <div style={{ fontSize: font * 0.82, fontWeight: 700, color: C.ink, fontFamily: MONO, marginBottom: font * 0.4 }}>{heading}</div>
@@ -358,7 +363,7 @@ export const DocCard: React.FC<{
   return (
     <Overlay box={box} shown={shown} paper>
       <div style={{ padding: `${font * 0.8}px ${font}px`, fontFamily: FONT }}>
-        <div style={{ fontSize: font * 0.72, fontWeight: 800, letterSpacing: 1, color: variant === 'trades' ? C.indigo : C.ink, marginBottom: font * 0.45 }}>
+        <div style={{ fontSize: font * 0.72, fontWeight: 800, letterSpacing: 1, color: variant === 'trades' ? C.forest : C.ink, marginBottom: font * 0.45 }}>
           {heading}
         </div>
         {lines.map((l, i) => {
@@ -404,9 +409,9 @@ const Overlay: React.FC<{ box: Box; shown: number; paper?: boolean; children: Re
       style={{
         opacity: shown,
         transform: `translateY(${(1 - shown) * 60}px)`,
-        background: paper ? '#fffdf7' : C.white,
+        background: paper ? '#fdfaf2' : '#fffdf8',
         borderRadius: 18,
-        boxShadow: '0 24px 60px rgba(15,23,42,0.35)',
+        boxShadow: '0 24px 60px rgba(20,38,28,0.35)',
         overflow: 'hidden',
       }}
     >

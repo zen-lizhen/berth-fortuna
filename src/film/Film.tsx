@@ -12,6 +12,7 @@ import { Room, type Bubble, type RoomPerson } from './Rooms';
 import { Assistant, DocCard, MemoryCard, WorkLog, type ShownLogLine, type ShownMessage } from './Screens';
 import type { Cut, Person } from './script';
 import { C, FONT, LAYOUTS, ease, ramp, type FilmLayout, type Orientation, type SkinId } from './theme';
+import { CompassMark } from '../brand/Marks';
 import { FPS, LOG_LINE_SECONDS, TIMELINES, type TimedBeat, type TimedShot } from './timeline';
 
 export interface FilmProps extends Record<string, unknown> {
@@ -29,7 +30,7 @@ export const Film: React.FC<FilmProps> = ({ cut, skin, orientation }) => {
   const fade = ease(ramp(f, 0, 12));
 
   return (
-    <AbsoluteFill style={{ background: '#0b1220', fontFamily: FONT }}>
+    <AbsoluteFill style={{ background: '#14261c', fontFamily: FONT }}>
       <AbsoluteFill style={{ opacity: fade }}>
         {shot.shot.layout === 'card' && <CardShot shot={shot} f={f} orientation={orientation} />}
         {shot.shot.layout === 'exterior' && <ExteriorShot shot={shot} f={f} L={L} orientation={orientation} />}
@@ -96,15 +97,17 @@ const ExteriorShot: React.FC<{ shot: TimedShot; f: number; L: FilmLayout; orient
             background: 'rgba(255,255,255,0.96)',
             borderRadius: 24,
             padding: '18px 24px',
-            boxShadow: '0 18px 40px rgba(2,6,23,0.45)',
+            boxShadow: '0 18px 40px rgba(12,24,17,0.45)',
             display: 'flex',
             gap: 18,
             alignItems: 'center',
           }}
         >
-          <span style={{ width: 54, height: 54, borderRadius: 14, background: C.teal, flexShrink: 0 }} />
+          <span style={{ width: 58, height: 58, borderRadius: 14, background: C.forestSoft, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <CompassMark size={46} />
+          </span>
           <span>
-            <div style={{ fontSize: portrait ? 30 : 26, fontWeight: 700, color: C.ink }}>Groundwork · {shot.shot.toast.title}</div>
+            <div style={{ fontSize: portrait ? 30 : 26, fontWeight: 700, color: C.ink }}>Fortuna · {shot.shot.toast.title}</div>
             <div style={{ fontSize: portrait ? 28 : 24, color: C.inkSoft }}>{shot.shot.toast.body}</div>
           </span>
         </div>
@@ -125,7 +128,7 @@ const SplitShot: React.FC<{ shot: TimedShot; f: number; L: FilmLayout; skin: Ski
   let speaking: Person | null = null;
   let bubble: Bubble | null = null;
   let listening = false;
-  if (beat && (beat.beat.kind === 'chat' || beat.beat.kind === 'say') && beat.beat.speaker !== 'groundwork') {
+  if (beat && (beat.beat.kind === 'chat' || beat.beat.kind === 'say') && beat.beat.speaker !== 'fortuna') {
     const age = f - beat.start;
     const talking = age < beat.dur - 14;
     if (beat.beat.kind === 'say') {
@@ -164,8 +167,8 @@ const SplitShot: React.FC<{ shot: TimedShot; f: number; L: FilmLayout; skin: Ski
               right: 32,
               bottom: portrait ? 28 : 110,
               opacity: ease(ramp(f - note.start, 0, 8)),
-              background: 'rgba(15,23,42,0.82)',
-              color: '#f8fafc',
+              background: 'rgba(20,38,28,0.86)',
+              color: '#f7f2e6',
               fontStyle: 'italic',
               fontSize: portrait ? 32 : 28,
               lineHeight: 1.3,
@@ -218,7 +221,7 @@ const StoryChip: React.FC<{ shot: TimedShot; x: number; y: number }> = ({ shot, 
   const scene = shot.scene;
   return (
     <div style={{ position: 'absolute', left: x, top: y, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
-      <span style={{ background: 'rgba(15,23,42,0.85)', color: '#f8fafc', borderRadius: 12, padding: '8px 16px', fontSize: 24, fontWeight: 600 }}>
+      <span style={{ background: 'rgba(20,38,28,0.88)', color: '#f7f2e6', borderRadius: 12, padding: '8px 16px', fontSize: 24, fontWeight: 600 }}>
         {shot.shot.time}
       </span>
       <span style={{ background: 'rgba(255,255,255,0.88)', color: C.ink, borderRadius: 12, padding: '6px 14px', fontSize: 21, fontWeight: 600 }}>
@@ -235,7 +238,7 @@ const Watermark: React.FC<{ orientation: Orientation }> = ({ orientation }) => (
       right: orientation === 'portrait' ? 40 : 46,
       bottom: orientation === 'portrait' ? 12 : 14,
       fontSize: 18,
-      color: '#64748b',
+      color: '#767a6e',
       fontWeight: 500,
       letterSpacing: 0.3,
     }}

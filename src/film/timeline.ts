@@ -94,7 +94,7 @@ export function beatSeconds(beat: PlayedBeat, layout: Shot['layout']): number {
     case 'chat':
     case 'say': {
       const spoken = beat.clip ? beat.clip.seconds : words(beat.text) / WORDS_PER_SECOND;
-      const agent = beat.speaker === 'groundwork';
+      const agent = beat.speaker === 'fortuna';
       return Math.max(1.8, (agent ? AGENT_THINKING_FRAMES / FPS : 0) + spoken + (agent ? AFTER_AGENT : AFTER_FAMILY));
     }
     case 'note':
@@ -132,7 +132,7 @@ export function buildTimeline(cut: Cut): Timeline {
         const dur = Math.round(beatSeconds(beat, shot.layout) * FPS);
         const timed = { beat, start: t, dur };
         if (beat.kind === 'chat' || beat.kind === 'say') {
-          const delay = beat.speaker === 'groundwork' ? AGENT_THINKING_FRAMES : 0;
+          const delay = beat.speaker === 'fortuna' ? AGENT_THINKING_FRAMES : 0;
           voiced.push({ id: beat.id, speaker: beat.speaker, text: beat.text, clip: beat.clip, start: at + t + delay, dur: dur - delay });
         }
         t += dur;
