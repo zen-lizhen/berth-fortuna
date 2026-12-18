@@ -1,18 +1,26 @@
 /**
- * Turns the script into frame timings for one cut. Durations come from the
- * words on screen, so a line always stays up long enough to read and to hear.
+ * Turns the script into frame timings for one cut. A spoken line lasts as long
+ * as its recorded voice clip plus a breath; a line with no clip is timed from
+ * its word count. Everything else is timed so it can be read.
  */
 import { SCENES } from './script';
 import type { Beat, Cut, LogLine, Scene, Shot, Speaker } from './script';
+import { voiceClip, type PlayableClip } from './voices';
 
 export const FPS = 30;
-const WORDS_PER_SECOND = 2.9;
-const SHOT_LEAD_IN = 0.5;
+/** Pace for lines with no recording, spoken by the browser. */
+const WORDS_PER_SECOND = 2.5;
+const SHOT_LEAD_IN = 0.6;
+/** Frames the assistant shows its typing dots before a reply appears and is spoken. */
+export const AGENT_THINKING_FRAMES = 12;
+/** Seconds of quiet after a line: a beat to take it in before the next one. */
+const AFTER_AGENT = 1.0;
+const AFTER_FAMILY = 0.7;
 
 /** A beat as it plays in a given cut: words resolved, lines filtered. */
 export type PlayedBeat =
-  | { kind: 'chat'; id: string; speaker: Speaker; text: string }
-  | { kind: 'say'; id: string; speaker: 'maya' | 'devon'; text: string; offscreen: boolean }
+  | { kind: 'chat'; id: string; speaker: Speaker; text: string; clip?: PlayableClip }
+  | { kind: 'say'; id: string; speaker: 'maya' | 'devon'; text: string; offscreen: boolean; clip?: PlayableClip }
   | { kind: 'note'; id: string; text: string }
   | { kind: 'log'; id: string; lines: LogLine[] }
   | { kind: 'memory'; id: string; heading: string; lines: string[] }
@@ -39,8 +47,11 @@ export interface VoicedLine {
   id: string;
   speaker: Speaker;
   text: string;
-  /** Frames from the start of the film. */
+  /** Recorded voice; without one the browser speaks the line. */
+  clip?: PlayableClip;
+  /** Frames from the start of the film to the first spoken word. */
   start: number;
+  /** Frames from the first spoken word to the end of the line's beat. */
   dur: number;
 }
 
@@ -58,11 +69,12 @@ const pick = <T>(items: T[], keep: number[] | undefined, cut: Cut) =>
 function play(beat: Beat, cut: Cut): PlayedBeat | null {
   if (cut === 'short' && !beat.short) return null;
   const override = cut === 'short' && typeof beat.short === 'string' ? beat.short : undefined;
+  const clip = voiceClip(beat.id, cut, override !== undefined);
   switch (beat.kind) {
     case 'chat':
-      return { kind: 'chat', id: beat.id, speaker: beat.speaker, text: override ?? beat.text };
+      return { kind: 'chat', id: beat.id, speaker: beat.speaker, text: override ?? beat.text, clip };
     case 'say':
-      return { kind: 'say', id: beat.id, speaker: beat.speaker, text: override ?? beat.text, offscreen: !!beat.offscreen };
+      return { kind: 'say', id: beat.id, speaker: beat.speaker, text: override ?? beat.text, offscreen: !!beat.offscreen, clip };
     case 'note':
       return { kind: 'note', id: beat.id, text: override ?? beat.text };
     case 'log':
@@ -80,26 +92,30 @@ function play(beat: Beat, cut: Cut): PlayedBeat | null {
 export function beatSeconds(beat: PlayedBeat, layout: Shot['layout']): number {
   switch (beat.kind) {
     case 'chat':
-      return Math.max(1.8, words(beat.text) / WORDS_PER_SECOND + (beat.speaker === 'groundwork' ? 0.9 : 0.6));
-    case 'say':
-      return Math.max(1.6, words(beat.text) / WORDS_PER_SECOND + 0.6);
+    case 'say': {
+      const spoken = beat.clip ? beat.clip.seconds : words(beat.text) / WORDS_PER_SECOND;
+      const agent = beat.speaker === 'groundwork';
+      return Math.max(1.8, (agent ? AGENT_THINKING_FRAMES / FPS : 0) + spoken + (agent ? AFTER_AGENT : AFTER_FAMILY));
+    }
     case 'note':
-      return 2.6;
+      return 3;
     case 'log': {
       const emphasis = beat.lines.filter((l) => l.emphasis).length;
-      return 0.3 + beat.lines.length * LOG_LINE_SECONDS + emphasis * 1.5 + (layout === 'exterior' ? 1.4 : 0.8);
+      return 0.3 + beat.lines.length * LOG_LINE_SECONDS + emphasis * 1.5 + (layout === 'exterior' ? 1.6 : 1);
     }
     case 'memory':
-      return 0.6 + beat.lines.length * 0.55 + 2.6;
+      return 0.6 + beat.lines.length * (MEMORY_LINE_FRAMES / FPS) + 3.2;
     case 'doc':
-      return 0.6 + beat.lines.length * 0.4 + 3;
+      return 0.6 + beat.lines.length * 0.4 + 3.6;
     case 'card':
       return beat.seconds;
   }
 }
 
 /** Seconds between work-log lines appearing. */
-export const LOG_LINE_SECONDS = 0.42;
+export const LOG_LINE_SECONDS = 0.5;
+/** Frames between memory-card lines being written. */
+export const MEMORY_LINE_FRAMES = 20;
 
 export function buildTimeline(cut: Cut): Timeline {
   const shots: TimedShot[] = [];
@@ -116,7 +132,8 @@ export function buildTimeline(cut: Cut): Timeline {
         const dur = Math.round(beatSeconds(beat, shot.layout) * FPS);
         const timed = { beat, start: t, dur };
         if (beat.kind === 'chat' || beat.kind === 'say') {
-          voiced.push({ id: beat.id, speaker: beat.speaker, text: beat.text, start: at + t, dur });
+          const delay = beat.speaker === 'groundwork' ? AGENT_THINKING_FRAMES : 0;
+          voiced.push({ id: beat.id, speaker: beat.speaker, text: beat.text, clip: beat.clip, start: at + t + delay, dur: dur - delay });
         }
         t += dur;
         return timed;

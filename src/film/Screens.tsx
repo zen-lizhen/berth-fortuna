@@ -7,6 +7,7 @@ import React from 'react';
 import { Mic } from 'lucide-react';
 import type { LogLine, Speaker } from './script';
 import { C, FONT, MONO, VERB_COLOURS, ease, ramp, type Box, type SkinId } from './theme';
+import { AGENT_THINKING_FRAMES, MEMORY_LINE_FRAMES } from './timeline';
 
 const NAMES: Record<Speaker, string> = { maya: 'Maya', devon: 'Devon', groundwork: 'Groundwork' };
 
@@ -147,7 +148,7 @@ const Message: React.FC<{ m: ShownMessage; skin: SkinId; font: number }> = ({ m,
   const s = SKIN_STYLE[skin];
   const shown = ease(ramp(m.age, 0, 9));
   const agent = m.speaker === 'groundwork';
-  const thinking = agent && m.age < 12;
+  const thinking = agent && m.age < AGENT_THINKING_FRAMES;
   const label = agent ? null : (
     <div style={{ fontSize: font * 0.55, color: C.quiet, fontWeight: 600, textAlign: 'right', marginBottom: 4 }}>{NAMES[m.speaker]}</div>
   );
@@ -327,11 +328,11 @@ export const MemoryCard: React.FC<{ box: Box; font: number; heading: string; lin
       <div style={{ borderLeft: `10px solid ${C.teal}`, padding: `${font * 0.8}px ${font}px`, fontFamily: FONT }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: font * 0.5 }}>
           <span style={{ fontSize: font * 0.7, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', color: C.teal }}>Household memory</span>
-          <span style={{ fontSize: font * 0.62, color: C.green, fontWeight: 600, opacity: ramp(age, 10 + lines.length * 16, 10) }}>✓ written</span>
+          <span style={{ fontSize: font * 0.62, color: C.green, fontWeight: 600, opacity: ramp(age, 10 + lines.length * MEMORY_LINE_FRAMES, 10) }}>✓ written</span>
         </div>
         <div style={{ fontSize: font * 0.82, fontWeight: 700, color: C.ink, fontFamily: MONO, marginBottom: font * 0.4 }}>{heading}</div>
         {lines.map((l, i) => {
-          const a = ramp(age, 10 + i * 16, 8);
+          const a = ramp(age, 10 + i * MEMORY_LINE_FRAMES, 8);
           return (
             <div key={i} style={{ fontSize: font * 0.82, lineHeight: 1.35, color: C.inkSoft, opacity: a, transform: `translateY(${(1 - a) * 6}px)` }}>
               {l}

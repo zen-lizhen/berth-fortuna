@@ -13,7 +13,6 @@ import { Assistant, DocCard, MemoryCard, WorkLog, type ShownLogLine, type ShownM
 import type { Cut, Person } from './script';
 import { C, FONT, LAYOUTS, ease, ramp, type FilmLayout, type Orientation, type SkinId } from './theme';
 import { FPS, LOG_LINE_SECONDS, TIMELINES, type TimedBeat, type TimedShot } from './timeline';
-import { recordedVoice } from './voices';
 
 export interface FilmProps extends Record<string, unknown> {
   cut: Cut;
@@ -37,14 +36,15 @@ export const Film: React.FC<FilmProps> = ({ cut, skin, orientation }) => {
         {shot.shot.layout === 'split' && <SplitShot shot={shot} f={f} L={L} skin={skin} />}
       </AbsoluteFill>
       {shot.shot.layout !== 'card' && <Watermark orientation={orientation} />}
-      {timeline.voiced.map((line) => {
-        const src = recordedVoice(line.id);
-        return src ? (
-          <Sequence key={line.id} from={line.start} durationInFrames={line.dur}>
-            <Html5Audio src={src} />
+      {timeline.voiced.map((line) =>
+        line.clip ? (
+          // Premounting loads each clip a few seconds early; if one is still
+          // loading when its line comes, the film waits for it.
+          <Sequence key={line.id} from={line.start} durationInFrames={line.dur} premountFor={3 * FPS}>
+            <Html5Audio src={line.clip.src} pauseWhenBuffering />
           </Sequence>
-        ) : null;
-      })}
+        ) : null
+      )}
     </AbsoluteFill>
   );
 };

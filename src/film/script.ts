@@ -3,7 +3,7 @@
  * card lives. Scenes read this file; figures come from figures.ts.
  *
  * Each beat plays in the full film. A beat with `short` also plays in the
- * 60-second cut (`short: true` keeps the same words; a string replaces them).
+ * 1-minute cut (`short: true` keeps the same words; a string replaces them).
  * Log and card beats with `shortLines` keep only those lines in the cut.
  */
 import { F } from './figures';

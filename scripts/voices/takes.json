@@ -1,0 +1,224 @@
+{
+  "about": "Voice takes recorded in Cadence (Gemini text-to-speech), one speaker per take, one paragraph per script line. scripts/split-voices.py cuts each take into public/voices/<key>.m4a. A key ending in @short is the 1-minute cut's shorter wording of that line.",
+  "takes": [
+    {
+      "take": "groundwork-1",
+      "speaker": "groundwork",
+      "voice": "Kore",
+      "pacing": "Measured",
+      "delivery": "Balanced",
+      "direction": "Leave a two-second silence between paragraphs; each paragraph is a separate reply. A calm, trusted family finance assistant talking with a couple at home: warm, plain-spoken and precise, unhurried, giving each number room. Never salesy.",
+      "model": "gemini-3.8-flash-tts",
+      "lines": [
+        {
+          "key": "s1-brief",
+          "text": "Morning. Five things from last night's run. Two have deadlines: a tax-loss harvest (by December 31) and a $3,240 gap in your tax withholding (by January 15). Two can wait: Devon is missing part of his 401(k) match, and a childcare tax rule changed. Still open from November: NVIDIA is 11.3% of your portfolio. Your limit is 6%."
+        },
+        {
+          "key": "s2-a1",
+          "text": "Your employer matches every dollar you put in, up to 6% of your pay. You put in 3.5%, so you leave $3,550 a year on the table. Going to 6% costs about $98 a paycheck after tax."
+        },
+        {
+          "key": "s2-a2",
+          "text": "Same match; it stops at 6%. Ten percent saves more for retirement, but costs $254 a paycheck, and in a year your cash would cover 5.4 months of spending instead of 6. That's a what-if. I haven't recorded anything."
+        },
+        {
+          "key": "s2-a3",
+          "text": "I can't change your payroll; you can. Benefits portal, then Retirement, then 6%. I'll check your first January paystub to make sure it took."
+        },
+        {
+          "key": "s3-a1",
+          "text": "Yes. A 2025 law raised the Dependent Care FSA limit from $5,000 to $7,500, starting this year. For 2026 you'll claim the childcare credit: $1,200. Putting $7,400 a year into the FSA through Devon's payroll would save about $2,668 instead. That's $1,468 more."
+        },
+        {
+          "key": "s3-a2",
+          "text": "At your income it's 20% of up to $6,000 of care. The new law raised the rate for lower incomes, not yours."
+        }
+      ]
+    },
+    {
+      "take": "groundwork-2",
+      "speaker": "groundwork",
+      "voice": "Kore",
+      "pacing": "Measured",
+      "delivery": "Balanced",
+      "direction": "Leave a two-second silence between paragraphs; each paragraph is a separate reply. A calm, trusted family finance assistant talking with a couple at home: warm, plain-spoken and precise, unhurried, giving each number room. Never salesy.",
+      "model": "gemini-3.8-flash-tts",
+      "lines": [
+        {
+          "key": "s3-a3",
+          "text": "Not easily. Devon's 2027 enrollment closed in November. Some events allow a mid-year change, like a new care provider; otherwise it waits for next fall. I've put it on the list for your CPA."
+        },
+        {
+          "key": "s3-a4",
+          "text": "Because you earned over $150,000 last year, avoiding the underpayment penalty takes 110% of last year's tax, not 100%. You're on track for 104%. The cleanest fix is $3,240 of extra withholding on Devon's December 24 paycheck: the IRS treats withholding as paid evenly all year. An estimated payment by January 15 also works, but may leave a small penalty for the earlier quarters."
+        },
+        {
+          "key": "s3-a5",
+          "text": "I'll check his December 24 paystub."
+        },
+        {
+          "key": "s4-a1",
+          "text": "Before you place these: my first draft had a mistake. The rebalance bought V-X-U-S in your Roth IRA, and that would have cancelled the $4,847 loss for good. I've switched it to I-X-U-S, a similar fund on a different index. Also, turn off dividend reinvestment for V-X-U-S in Devon's IRA before December 28."
+        },
+        {
+          "key": "s4-a2",
+          "text": "The harvest saves about $852 on this year's taxes, and $1,847 carries forward. Your CPA should confirm I-X-U-S counts as different; it's on the list."
+        },
+        {
+          "key": "s4-a3",
+          "text": "That's phase 1. After it, NVIDIA is still 9.5% of your portfolio. Phase 2 gets it to 5%, but it means selling your NVIDIA and Apple shares."
+        },
+        {
+          "key": "s5-a1",
+          "text": "OK. Can I ask why? It changes what I do next."
+        }
+      ]
+    },
+    {
+      "take": "groundwork-3",
+      "speaker": "groundwork",
+      "voice": "Kore",
+      "pacing": "Measured",
+      "delivery": "Balanced",
+      "direction": "Leave a two-second silence between paragraphs; each paragraph is a separate reply. A calm, trusted family finance assistant talking with a couple at home: warm, plain-spoken and precise, unhurried, giving each number room. Never salesy.",
+      "model": "gemini-3.8-flash-tts",
+      "lines": [
+        {
+          "key": "s5-a2",
+          "text": "Then here's what you're accepting. NVIDIA stays at 9.5% and Apple at 7.6%, both over your 6% limit. In a 30% tech drop you'd lose about $8,000 more. In return, no tax bill this year. Is this an exception, or should I raise your limit?"
+        },
+        {
+          "key": "s5-a3",
+          "text": "Then that's how I'll write it. I won't bring it up again unless NVIDIA passes 12% of your portfolio, about a 30% rise, or at your March review."
+        },
+        {
+          "key": "s6-a1",
+          "text": "Here it is. You send it; I don't email anyone."
+        },
+        {
+          "key": "s7-a1",
+          "text": "Morning. Everything from December went through. Your 401(k) match is now $328 a paycheck, and your withholding clears the 110% line. V-X-U-S is fine to buy again after January 17."
+        },
+        {
+          "key": "s4-a1@short",
+          "text": "My first draft had a mistake. Buying V-X-U-S in your Roth IRA would have cancelled the $4,847 loss for good. I've switched it to I-X-U-S."
+        },
+        {
+          "key": "s5-a1@short",
+          "text": "OK. Can I ask why?"
+        },
+        {
+          "key": "s5-a2@short",
+          "text": "Then you're accepting NVIDIA at 9.5%, over your 6% limit: about $8,000 more lost in a 30% tech drop. An exception, or should I raise your limit?"
+        }
+      ]
+    },
+    {
+      "take": "maya-1",
+      "speaker": "maya",
+      "voice": "Zephyr",
+      "pacing": "Natural",
+      "delivery": "Balanced",
+      "direction": "Leave a two-second silence between paragraphs; each paragraph is a separate remark. A thoughtful, warm mother in her late thirties, chatting naturally with her husband and an assistant at home.",
+      "model": "gemini-3.8-flash-tts",
+      "lines": [
+        {
+          "key": "s1-maya",
+          "text": "It says you're missing part of your 401(k) match."
+        },
+        {
+          "key": "s3-q1",
+          "text": "You said a childcare rule changed?"
+        },
+        {
+          "key": "s3-q2",
+          "text": "Why is the credit so small?"
+        },
+        {
+          "key": "s3-q3",
+          "text": "Can we sign up now?"
+        },
+        {
+          "key": "s3-q4",
+          "text": "And the $3,240 by January 15?"
+        },
+        {
+          "key": "s3-maya",
+          "text": "Devon, can you change your withholding tonight?"
+        },
+        {
+          "key": "s4-q1",
+          "text": "OK. The harvest, and the rebalance you suggested in November. Draft the trades and I'll place them in the morning."
+        },
+        {
+          "key": "s4-maya",
+          "text": "You checked your own homework."
+        },
+        {
+          "key": "s5-q3",
+          "text": "And I don't want a $4,600 tax bill this year."
+        },
+        {
+          "key": "s5-q4",
+          "text": "Exception. Keep the limit."
+        },
+        {
+          "key": "s6-q1",
+          "text": "Can you put all this together for Priya?"
+        },
+        {
+          "key": "s4-q1@short",
+          "text": "Draft the trades for the harvest and the rebalance."
+        }
+      ]
+    },
+    {
+      "take": "devon-1",
+      "speaker": "devon",
+      "voice": "Charon",
+      "pacing": "Natural",
+      "delivery": "Balanced",
+      "direction": "Leave a two-second silence between paragraphs; each paragraph is a separate remark. A relaxed, warm father in his early forties, casual and a little dry, talking at home with his family.",
+      "model": "gemini-3.8-flash-tts",
+      "lines": [
+        {
+          "key": "s1-devon",
+          "text": "Since when?"
+        },
+        {
+          "key": "s2-q1",
+          "text": "What's wrong with my 401(k)?"
+        },
+        {
+          "key": "s2-q2",
+          "text": "What if I go to 10?"
+        },
+        {
+          "key": "s2-q3",
+          "text": "Six. Let's do six."
+        },
+        {
+          "key": "s3-devon",
+          "text": "On it."
+        },
+        {
+          "key": "s5-q1",
+          "text": "About phase 2. We're not selling the NVIDIA shares."
+        },
+        {
+          "key": "s5-q2",
+          "text": "They're from my first job. I believe in the company."
+        },
+        {
+          "key": "s5-devon",
+          "text": "Fair."
+        },
+        {
+          "key": "s5-q1@short",
+          "text": "We're not selling the NVIDIA shares."
+        }
+      ]
+    }
+  ]
+}

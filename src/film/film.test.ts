@@ -26,11 +26,41 @@ describe('film figures match the script doc', () => {
   });
 });
 
+/** File names in public/voices/, found without loading them. */
+const VOICE_FILES = Object.keys(import.meta.glob('../../public/voices/*.m4a')).map((path) => path.split('/').pop());
+
 describe('film timeline', () => {
-  it('the short cut runs about a minute', () => {
-    const seconds = TIMELINES.short.total / FPS;
-    expect(seconds).toBeGreaterThan(55);
-    expect(seconds).toBeLessThan(70);
+  it('the full film runs five to eight minutes; the short cut a minute or so', () => {
+    const full = TIMELINES.full.total / FPS;
+    const short = TIMELINES.short.total / FPS;
+    expect(full).toBeGreaterThan(5 * 60);
+    expect(full).toBeLessThan(8 * 60);
+    expect(short).toBeGreaterThan(55);
+    expect(short).toBeLessThan(100);
+  });
+
+  it('has a recorded voice for every spoken line, and its file', () => {
+    for (const timeline of [TIMELINES.full, TIMELINES.short]) {
+      for (const line of timeline.voiced) {
+        expect(line.clip, line.id).toBeDefined();
+        expect(VOICE_FILES, line.clip!.file).toContain(line.clip!.file);
+      }
+    }
+  });
+
+  it('gives every recorded line at least as long as its clip', () => {
+    for (const timeline of [TIMELINES.full, TIMELINES.short]) {
+      for (const line of timeline.voiced) {
+        if (line.clip) expect(line.dur / FPS).toBeGreaterThanOrEqual(line.clip.seconds);
+      }
+    }
+  });
+
+  it('never plays the full wording over a reworded short-cut line', () => {
+    const fullText = new Map(TIMELINES.full.voiced.map((l) => [l.id, l.text]));
+    for (const line of TIMELINES.short.voiced) {
+      if (line.clip && line.text !== fullText.get(line.id)) expect(line.clip.file).toContain('.short.');
+    }
   });
 
   it('the full film keeps every scene in order', () => {

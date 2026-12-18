@@ -1,7 +1,8 @@
 /**
- * The website's first screen: the 60-second film, loaded and ready to play.
- * When it ends, it offers the full film. The numbers and the architecture are
- * separate entries under the player.
+ * The website's first screen: the full film, loaded and ready to play. The
+ * 1-minute cut is kept at a hidden link, ?cut=short, and offers the full film
+ * when it ends. The numbers and the architecture are separate entries under
+ * the player.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Player, type PlayerRef, type RenderPoster } from '@remotion/player';
@@ -13,7 +14,10 @@ import { FPS, TIMELINES } from '../film/timeline';
 import type { Cut } from '../film/script';
 import { REPO_URL } from '../lib/model';
 
-const minutes = (cut: Cut) => Math.round(TIMELINES[cut].total / FPS / 60);
+const minutes = (cut: Cut) => Math.max(1, Math.round(TIMELINES[cut].total / FPS / 60));
+
+/** The full film, unless the link asks for the 1-minute cut. */
+const chooseCut = (): Cut => (new URLSearchParams(window.location.search).get('cut') === 'short' ? 'short' : 'full');
 
 function chooseSkin(): SkinId {
   const asked = new URLSearchParams(window.location.search).get('skin');
@@ -28,7 +32,8 @@ function chooseOrientation(): Orientation {
 export const FilmPage: React.FC = () => {
   const [skin] = useState(chooseSkin);
   const [orientation] = useState(chooseOrientation);
-  const [cut, setCut] = useState<Cut>('short');
+  const [cut, setCut] = useState<Cut>(chooseCut);
+  const [firstCut] = useState(cut);
   const [ended, setEnded] = useState(false);
   const [autoplay, setAutoplay] = useState(false);
   const player = useRef<PlayerRef>(null);
@@ -94,10 +99,10 @@ export const FilmPage: React.FC = () => {
           <Play className="ml-1 h-9 w-9 fill-white text-white sm:h-11 sm:w-11" />
         </span>
         <span className="text-lg font-semibold sm:text-2xl">Watch Groundwork at work</span>
-        <span className="text-sm text-slate-300 sm:text-base">A 1-minute film · sound on · fictional family</span>
+        <span className="text-sm text-slate-300 sm:text-base">A {minutes(cut)}-minute film · sound on · fictional family</span>
       </div>
     ),
-    []
+    [cut]
   );
 
   return (
@@ -135,7 +140,7 @@ export const FilmPage: React.FC = () => {
             allowFullscreen
             showVolumeControls
             spaceKeyToPlayOrPause
-            renderPoster={cut === 'short' ? renderPoster : undefined}
+            renderPoster={cut === firstCut ? renderPoster : undefined}
             showPosterWhenUnplayed
             moveToBeginningWhenEnded={false}
             acknowledgeRemotionLicense
@@ -193,8 +198,8 @@ export const FilmPage: React.FC = () => {
             />
           </div>
           <p className="mt-6 text-xs leading-relaxed text-slate-500">
-            The Patels and their records are fictional. Nothing here is tax, legal or investment advice. Voices are synthetic and come from your
-            browser. Code: <a className="underline hover:text-slate-700" href={REPO_URL}>{REPO_URL.replace('https://', '')}</a>
+            The Patels and their records are fictional. Nothing here is tax, legal or investment advice. Voices are AI-generated text-to-speech.
+            Code: <a className="underline hover:text-slate-700" href={REPO_URL}>{REPO_URL.replace('https://', '')}</a>
           </p>
         </section>
       </main>
