@@ -1,0 +1,34 @@
+# Groundwork sample knowledge file (MIT License, see /LICENSE).
+# Illustrative rule used by the public demo's TAX-02 alert. Not tax advice:
+# confirm with a CPA before relying on it.
+rule_id: us.irc.21.dependent_care_credit
+tax_year: 2026
+jurisdiction: US-federal
+sources:
+  - "26 U.S.C. § 21 (child and dependent care credit), IRS Form 2441"
+  - "26 U.S.C. § 129 (dependent care assistance programs)"
+  - "Public Law 119-21 (2025 reconciliation act): § 129 limit raised to $7,500 for tax years beginning after Dec 31, 2025"
+parameters:
+  credit:
+    max_qualifying_expenses:
+      one_dependent: 3000
+      two_or_more_dependents: 6000
+    rate_floor: 0.20            # rate at higher incomes, after the phase-down
+    requires_earned_income_both_spouses: true
+    qualifying_child_max_age: 12
+  dcfsa:
+    annual_limit: 7500          # married filing separately: 3750
+    indexed_for_inflation: false
+    reduces_credit_expense_cap: true   # FSA dollars are subtracted from the credit cap first
+compare:
+  # Groundwork computes both options and reports the larger one.
+  credit_value: "min(spend, cap) * rate"
+  dcfsa_value: "election * (marginal_income_tax + fica) + max(0, min(spend - election, cap - election)) * rate"
+timing:
+  dcfsa_election: "Open enrollment, or within 30 days of a qualifying life event"
+confirm_with_professional:
+  role: CPA
+  checks:
+    - "Provider's tax ID and annual statement are on file"
+    - "Day camps qualify; overnight camps do not"
+    - "Both spouses had earned income for the year"

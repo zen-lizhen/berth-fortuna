@@ -1,5 +1,5 @@
 {
-  "name": "preadvisor-demo",
+  "name": "groundwork-demo",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -22,6 +23,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

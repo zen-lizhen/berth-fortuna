@@ -1,707 +1,493 @@
+import { AgentAlert, ChecklistItem, JournalEntry } from '../types';
 import {
-  AgentAlert,
-  ChecklistItem,
-  EtfHolding,
-  HouseholdGoal,
-  JournalEntry,
-  LookthroughIssuer,
-} from '../types';
+  CASH_SWEEP,
+  CO_529,
+  DCFSA_GAIN_OVER_CREDIT,
+  DEPENDENT_CARE,
+  EXPOSURE_NOW,
+  EXPOSURE_PHASE1,
+  EXPOSURE_PHASE2,
+  HOUSEHOLD,
+  HOLDINGS_NOW,
+  MARGINAL_INCOME_TAX,
+  MAYA_401K_EMPLOYEE,
+  PHASE2_TAX,
+  PLAN_401K,
+  POLICY,
+  PRT03,
+  PRT04,
+  REBALANCE,
+  SAFE_HARBOR,
+  STACKED_LTCG_RATE,
+  TAX02,
+  TLH,
+  ben01Figures,
+  pct1,
+  roundTo100,
+  simulateDevon401k,
+  usd,
+  usdK,
+  usdSigned,
+} from '../lib/model';
 
-export const HOUSEHOLD_PROFILE = {
-  names: 'Maya & Devon Patel',
-  filingStatus: 'Married Filing Jointly (MFJ)',
-  location: 'Denver, CO',
-  taxYear: 2026,
-  dependents: 2,
-  combinedIncome: 330000,
-  mayaSalary: 188000,
-  devonSalary: 142000,
-  federalMarginalRate: 0.24,
-  stateMarginalRate: 0.044,
-  combinedMarginalRate: 0.284,
-  effectiveFederalRate: 0.181,
-  monthlyEssentialSpend: 12000,
-  liquidCashReserve: 54000,
-  liquidCashMonths: 4.5,
-  targetCashMonths: 6.0,
-  monthlyCashSavingsRate: 1500,
-  totalPortfolioValue: 475000,
-  ledgerVersion: 'mifo v0.9.4 (local-first)',
-  rulesVersion: 'US-Tax-Rules 2026.12',
-  lastSync: 'Dec 17, 2026 · 08:42 AM MT',
-};
+const ratePct = (r: number) => `${r.toFixed(1)}%`;
+const taxRate = `${(MARGINAL_INCOME_TAX * 100).toFixed(1)}%`;
+const ltcgRate = `${(STACKED_LTCG_RATE * 100).toFixed(1)}%`;
 
-export const DEVON_401K_PARAMS = {
-  salary: 142000,
-  payPeriods: 26,
-  currentRatePct: 3.5,
-  matchCapPct: 6.0,
-  irs2026Limit: 24500,
-  combinedTaxShield: 0.284,
-  expectedRealReturn: 0.07,
-  projectionYears: 10,
-};
+/**
+ * Builds the four alerts. BEN-01 depends on the 401(k) rate the user has
+ * *applied* (never the live simulator preview).
+ */
+export function buildAlerts(appliedRatePct: number): AgentAlert[] {
+  const s = simulateDevon401k(appliedRatePct);
+  const ben = ben01Figures(appliedRatePct);
+  const now = EXPOSURE_NOW;
+  const p1 = EXPOSURE_PHASE1;
+  const p2 = EXPOSURE_PHASE2;
 
-export function simulateDevon401k(ratePct: number) {
-  const {
-    salary,
-    payPeriods,
-    currentRatePct,
-    matchCapPct,
-    irs2026Limit,
-    combinedTaxShield,
-    expectedRealReturn,
-    projectionYears,
-  } = DEVON_401K_PARAMS;
-
-  const currentEmp = Math.min(irs2026Limit, (salary * currentRatePct) / 100);
-  const simEmp = Math.min(irs2026Limit, (salary * ratePct) / 100);
-  const deltaEmp = Math.max(0, simEmp - currentEmp);
-
-  const currentMatch = (salary * Math.min(currentRatePct, matchCapPct)) / 100;
-  const simMatch = (salary * Math.min(ratePct, matchCapPct)) / 100;
-  const deltaMatch = Math.max(0, simMatch - currentMatch);
-
-  const annualTaxSavings = deltaEmp * combinedTaxShield;
-  const annualTakeHomeReduction = deltaEmp - annualTaxSavings;
-  const biweeklyTakeHomeChange = -(annualTakeHomeReduction / payPeriods);
-  const monthlyTakeHomeChange = -(annualTakeHomeReduction / 12);
-
-  const totalAnnualAddedRetirement = deltaEmp + deltaMatch;
-  const fvFactor = (Math.pow(1 + expectedRealReturn, projectionYears) - 1) / expectedRealReturn;
-  const tenYearReserveDelta = totalAnnualAddedRetirement * fvFactor;
-
-  // 12-month emergency fund projection
-  const baseAnnualCashSaved = HOUSEHOLD_PROFILE.monthlyCashSavingsRate * 12;
-  const adjustedAnnualCashSaved = Math.max(0, baseAnnualCashSaved - annualTakeHomeReduction);
-  const reserve12MoBase = HOUSEHOLD_PROFILE.liquidCashReserve + baseAnnualCashSaved;
-  const reserve12MoSim = HOUSEHOLD_PROFILE.liquidCashReserve + adjustedAnnualCashSaved;
-  const reserve12MoMonths = reserve12MoSim / HOUSEHOLD_PROFILE.monthlyEssentialSpend;
-
-  const immediateLeverage =
-    annualTakeHomeReduction > 0 ? totalAnnualAddedRetirement / annualTakeHomeReduction : 0;
-
-  return {
-    ratePct,
-    currentEmp,
-    simEmp,
-    deltaEmp,
-    currentMatch,
-    simMatch,
-    deltaMatch,
-    missedMatchRemaining: Math.max(0, (salary * matchCapPct) / 100 - simMatch),
-    annualTaxSavings,
-    annualTakeHomeReduction,
-    biweeklyTakeHomeChange,
-    monthlyTakeHomeChange,
-    totalAnnualAddedRetirement,
-    tenYearReserveDelta,
-    reserve12MoBase,
-    reserve12MoSim,
-    reserve12MoMonths,
-    immediateLeverage,
-  };
+  return [
+    {
+      id: 'alert-tlh-vxus',
+      code: 'PRT-03',
+      plainTitle: 'Tax-loss harvest: sell a fund that is down, buy a similar one, lower 2026 tax',
+      valueKind: '2026 tax + future years',
+      category: 'portfolio',
+      severity: 'high',
+      tourOrder: 1,
+      tourHint:
+        'Earliest deadline. Note the wash-sale guard: it checks past purchases and the agent’s own pending proposals.',
+      deadline: `Sell by ${TLH.sellBy} · pause reinvestment before ${TLH.exDividendDate}`,
+      title: 'Tax-loss harvest candidate (wash-sale checked)',
+      subtitle: `VXUS lot #${TLH.lot} in the joint taxable account is down ${usd(TLH.loss)}. Tax-loss harvesting means selling it, booking the loss for tax, and buying a similar but not identical fund (IXUS) to keep the same kind of exposure: about ${usd(TLH.benefit2026)} less 2026 tax, plus ${usd(TLH.carryforward)} of loss carried forward.`,
+      headlineValue: PRT03.headline,
+      ruleTag: 'IRC §1091 wash-sale rule · specific-lot sale',
+      ledgerRef: `mifo:lots/taxable-vxus-${TLH.lot.split('-')[1]}`,
+      evidence: [
+        {
+          label: 'Harvestable lot',
+          value: `${TLH.shares} sh VXUS (cost $${TLH.basisPerShare.toFixed(2)} → $${TLH.pricePerShare.toFixed(2)})`,
+          source: 'Joint taxable lot',
+        },
+        { label: 'Unrealized loss', value: `-${usd(TLH.loss)} (short-term)`, source: 'Snapshot price' },
+        {
+          label: 'Wash-sale scan, last 30 days',
+          value: '0 VXUS purchases in 6 accounts',
+          source: 'IRAs, 401(k)s, HSA, taxable',
+        },
+        {
+          label: 'Pending proposals',
+          value: 'PRT-04 buys IXUS, not VXUS',
+          source: 'Cross-alert check',
+        },
+        {
+          label: 'Dividend reinvestment',
+          value: `On in 2 accounts · ex-dividend ${TLH.exDividendDate}`,
+          source: "Joint taxable + Devon's traditional IRA",
+        },
+      ],
+      impacts: [
+        {
+          dimension: 'Take-home pay',
+          value: '$0 cash needed',
+          tone: 'neutral',
+          detail: 'Sell and buy happen inside the same account',
+        },
+        {
+          dimension: 'Taxes',
+          value: `-${usd(TLH.benefit2026)} in 2026`,
+          tone: 'positive',
+          detail: `$3,000 of the loss offsets ordinary income at ${taxRate}; ${usd(TLH.carryforward)} carries forward to later years`,
+        },
+        {
+          dimension: 'Risk',
+          value: 'Similar exposure',
+          tone: 'neutral',
+          detail: 'IXUS follows a different index (MSCI vs FTSE) with similar international holdings',
+        },
+        {
+          dimension: 'Future reserves',
+          value: 'Tax deferral',
+          tone: 'neutral',
+          detail: 'The new lot has a lower cost basis, so more gain is taxed when it is eventually sold',
+        },
+      ],
+      actionTitle: `Pause VXUS reinvestment, sell lot #${TLH.lot.split('-')[1]} by specific lot, buy IXUS`,
+      actionSteps: [
+        `Turn off VXUS dividend reinvestment in the joint taxable account and in Devon's traditional IRA before ${TLH.exDividendDate}. A VXUS purchase inside an IRA within 30 days would permanently cancel part of the loss.`,
+        `Sell lot #${TLH.lot.split('-')[1]} (${TLH.shares} sh VXUS) by specific lot and buy about ${usd(TLH.proceeds)} of IXUS the same day.`,
+        `Don't buy VXUS in any household account for 30 days after the sale (through ${TLH.noRebuyThrough} if sold Dec 17).`,
+      ],
+      professionalRole: 'CPA and CFP® professional',
+      professionalNote:
+        'Confirm VXUS (FTSE index) → IXUS (MSCI index) is not “substantially identical”, and how the loss nets against any other 2026 gains.',
+      professionalQuestions: [
+        `Are there 2026 realized gains outside the imported statements that this ${usd(TLH.loss)} loss would offset first?`,
+        `If PRT-04 Phase 2 gains are realized in 2026, the loss nets against them first (about ${usd(TLH.benefitIfNettedAgainstGains)} at ${ltcgRate}) instead of ${usd(TLH.benefit2026)} now plus a carryforward. Which year is better?`,
+      ],
+      widgetType: 'tlh-swap',
+    },
+    {
+      id: 'alert-401k-match',
+      code: 'BEN-01',
+      plainTitle: '401(k) (workplace retirement plan): collect the full employer match',
+      valueKind: 'Recurring, per year',
+      category: 'benefits',
+      severity: 'high',
+      tourOrder: 2,
+      tourHint:
+        'Drag the slider: it is a preview only. Headline numbers change only when you press Apply.',
+      deadline: 'Every paycheck below 6% loses match for good',
+      title: '401(k) employer match shortfall',
+      subtitle: `Devon puts ${ratePct(PLAN_401K.devonCurrentPct)} of pay into the 401(k) (a US workplace retirement account), but the employer matches up to ${ratePct(PLAN_401K.matchCapPct)} each paycheck, with no year-end catch-up. That leaves ${usd(simulateDevon401k(PLAN_401K.matchCapPct).deltaMatch)}/yr of employer match uncollected.`,
+      headlineValue: ben.headline,
+      ruleTag: 'Plan document §4.2 · IRS §402(g) 2026 limit',
+      ledgerRef: 'mifo:payroll/devon-2026-pp24',
+      evidence: [
+        {
+          label: "Devon's current contribution",
+          value: `${ratePct(PLAN_401K.devonCurrentPct)} (${usd(s.currentEmp)}/yr)`,
+          source: 'Paystub PP24',
+        },
+        {
+          label: 'Employer match formula',
+          value: `100% up to ${ratePct(PLAN_401K.matchCapPct)} (${usd((HOUSEHOLD.devonSalary * PLAN_401K.matchCapPct) / 100)})`,
+          source: 'Plan document (SPD)',
+        },
+        { label: 'Year-end catch-up (true-up)', value: 'None: match is per paycheck', source: 'Plan document (SPD)' },
+        {
+          label: 'Marginal income-tax rate',
+          value: `${taxRate} (24% federal + 4.4% Colorado)`,
+          source: HOUSEHOLD.rulesVersion,
+        },
+      ],
+      impacts: [
+        {
+          dimension: 'Take-home pay',
+          value: `${usd(s.perPaycheckTakeHomeChange)} per paycheck`,
+          tone: 'caution',
+          detail: `${usd(s.monthlyTakeHomeChange)}/mo after the pre-tax effect`,
+        },
+        {
+          dimension: 'Taxes',
+          value: ben.deferred,
+          tone: 'positive',
+          detail: 'Pre-tax contributions lower income tax now; withdrawals are taxed later',
+        },
+        {
+          dimension: 'Risk',
+          value: 'No new market risk',
+          tone: 'neutral',
+          detail: "The match is invested in Devon's current fund mix; check the plan's vesting schedule",
+        },
+        {
+          dimension: 'Future reserves',
+          value: `${usdSigned(roundTo100(s.tenYearDelta))} in 10 yrs`,
+          tone: 'positive',
+          detail: `Assumes 7% real return; cash reserve still reaches ${s.reserve12MoMonths.toFixed(1)} months in 12 months`,
+        },
+      ],
+      actionTitle: `Raise Devon's 401(k) contribution from ${ratePct(PLAN_401K.devonCurrentPct)} to ${ratePct(appliedRatePct)}`,
+      actionSteps: [
+        "Log in to the employer's HR or 401(k) portal yourself. Groundwork never holds passwords.",
+        `Change the pre-tax contribution from ${ratePct(PLAN_401K.devonCurrentPct)} to ${ratePct(appliedRatePct)} starting next pay cycle. At most one 2026 paycheck remains, so most of the value lands in 2027.`,
+        `On the next paystub, check the employer match goes from ${usd(s.matchPerPaycheckNow)} to ${usd(s.matchPerPaycheckSim)} per paycheck.`,
+      ],
+      professionalRole: 'CFP® professional',
+      professionalNote: `Confirm the pre-tax vs. Roth split at the 24% federal bracket, and the cash-reserve pacing (${s.reserve12MoMonths.toFixed(1)} vs 6.0 months after 12 months).`,
+      professionalQuestions: [
+        'At 24% federal + 4.4% Colorado, should the extra contribution stay pre-tax or go partly to a Roth 401(k)?',
+        'Is reaching the 6-month cash reserve a few weeks later acceptable given job stability?',
+      ],
+      widgetType: 'match-sim',
+    },
+    {
+      id: 'alert-tax-credit',
+      code: 'TAX-02',
+      plainTitle: 'Childcare credit for 2026, then a Dependent Care FSA (pre-tax childcare account)',
+      valueKind: 'One-time, 2026 return',
+      category: 'tax',
+      severity: 'high',
+      tourOrder: 3,
+      tourHint:
+        'Switch the widget to “Next plan year”: the agent uses the new $7,500 Dependent Care FSA limit.',
+      deadline: '2026 tax return · next benefits enrollment',
+      title: 'Unclaimed child & dependent care credit (Form 2441)',
+      subtitle: `${usd(DEPENDENT_CARE.careSpend)} paid to ${DEPENDENT_CARE.provider} (${DEPENDENT_CARE.payments} payments) qualifies for the 2026 childcare credit but isn't tagged for the return yet: ${usd(DEPENDENT_CARE.credit2026)}. Next plan year, a Dependent Care FSA (a pre-tax account for childcare, now up to ${usd(DEPENDENT_CARE.dcfsaLimit)}) would be worth about ${usd(DEPENDENT_CARE.dcfsaTotal)}/yr.`,
+      headlineValue: TAX02.headline,
+      ruleTag: 'IRC §21 · Form 2441 · IRC §129 (DCFSA)',
+      ledgerRef: 'mifo:expenses/childcare-2026',
+      evidence: [
+        {
+          label: 'Childcare payments found',
+          value: `${usd(DEPENDENT_CARE.careSpend)} (${DEPENDENT_CARE.payments} payments)`,
+          source: DEPENDENT_CARE.provider,
+        },
+        { label: 'Qualifying children', value: '2 under age 13', source: 'Household profile' },
+        { label: '2026 Dependent Care FSA election', value: '$0', source: 'Both paystubs' },
+        {
+          label: '2026 credit',
+          value: `20% × ${usd(DEPENDENT_CARE.creditExpenseCap)} cap = ${usd(DEPENDENT_CARE.credit2026)}`,
+          source: 'IRC §21 (20% rate at this income)',
+        },
+        {
+          label: 'Dependent Care FSA limit',
+          value: `${usd(DEPENDENT_CARE.dcfsaLimit)} from 2026 (was ${usd(DEPENDENT_CARE.oldDcfsaLimit)})`,
+          source: '2025 reconciliation law',
+        },
+      ],
+      impacts: [
+        {
+          dimension: 'Take-home pay',
+          value: `${usdSigned(DEPENDENT_CARE.credit2026)} at filing`,
+          tone: 'positive',
+          detail: 'A bigger refund or smaller balance due on the 2026 return',
+        },
+        {
+          dimension: 'Taxes',
+          value: `-${usd(DEPENDENT_CARE.credit2026)} federal (2026)`,
+          tone: 'positive',
+          detail: 'A credit reduces tax dollar for dollar',
+        },
+        {
+          dimension: 'Risk',
+          value: 'Keep provider records',
+          tone: 'neutral',
+          detail: "Needs the provider's tax ID and annual statement",
+        },
+        {
+          dimension: 'Future reserves',
+          value: TAX02.nextYear,
+          tone: 'positive',
+          detail: `${usd(DEPENDENT_CARE.dcfsaIncomeTax)} income tax + ${usd(DEPENDENT_CARE.dcfsaFica)} payroll tax via Devon's pay: ${usdSigned(DCFSA_GAIN_OVER_CREDIT)}/yr more than the credit`,
+        },
+      ],
+      actionTitle: `Tag the ${DEPENDENT_CARE.payments} ${DEPENDENT_CARE.provider} payments for Form 2441 and plan a ${usd(DEPENDENT_CARE.dcfsaElection)} Dependent Care FSA`,
+      actionSteps: [
+        `Approve the #form-2441 tag on the ${DEPENDENT_CARE.payments} ${DEPENDENT_CARE.provider} payments (${usd(DEPENDENT_CARE.careSpend)}).`,
+        `Download ${DEPENDENT_CARE.provider}'s annual statement with its tax ID (EIN XX-XXX0482) for the CPA packet.`,
+        `Check whether Devon's 2027 enrollment window is still open or a qualifying life event applies. If not, set a reminder for the Nov 2027 enrollment (plan year 2028).`,
+      ],
+      professionalRole: 'CPA',
+      professionalNote: `Confirm the June–July day camp qualifies (no overnight camps) and that the ${usd(DEPENDENT_CARE.dcfsaLimit)} Dependent Care FSA limit and the 20% credit rate apply to this household.`,
+      professionalQuestions: [
+        `Does all ${usd(DEPENDENT_CARE.careSpend)} paid to ${DEPENDENT_CARE.provider}, including the June–July day camp, qualify for Form 2441?`,
+        `Next plan year, should Devon elect ${usd(DEPENDENT_CARE.dcfsaElection)} in the Dependent Care FSA (leaving no credit) instead of claiming the ${usd(DEPENDENT_CARE.credit2026)} credit?`,
+      ],
+      widgetType: 'tax-credit-compare',
+    },
+    {
+      id: 'alert-etf-concentration',
+      code: 'PRT-04',
+      plainTitle: 'ETF look-through: count the stocks inside funds to find hidden concentration',
+      valueKind: 'Risk (no dollar value)',
+      category: 'portfolio',
+      severity: 'high',
+      tourOrder: 4,
+      tourHint:
+        'Open “Plan” in the chart: Phase 1 alone is not enough. The agent shows what is left instead of overclaiming.',
+      deadline: 'No deadline · largest risk',
+      title: 'Hidden concentration inside funds (ETF look-through)',
+      subtitle: `Counting the companies inside the household's funds (ETF look-through), VTI, QQQ and VGT plus legacy company stock put NVDA at ${PRT04.nvdaNow} of the portfolio (policy cap ${pct1(POLICY.singleIssuerCapPct)}), AAPL at ${pct1(now.issuers.AAPL.pct)}, and tech at ${pct1(now.techPct)} (target ${pct1(POLICY.techTargetPct)} ± ${POLICY.techBandPts} pts).`,
+      headlineValue: PRT04.headline,
+      ruleTag: 'Household investment policy v1.2 · look-through',
+      ledgerRef: 'mifo:holdings/lookthrough-2026Q4',
+      evidence: [
+        {
+          label: 'NVDA as the brokerage shows it',
+          value: `${pct1((HOLDINGS_NOW.find((h) => h.ticker === 'NVDA')!.value / now.total) * 100)} (${usd(HOLDINGS_NOW.find((h) => h.ticker === 'NVDA')!.value)})`,
+          source: 'Brokerage holdings view',
+        },
+        {
+          label: 'NVDA counting fund holdings',
+          value: `${PRT04.nvdaNow} (${usd(now.issuers.NVDA.dollars)})`,
+          source: 'Direct + inside VTI, QQQ, VGT',
+        },
+        {
+          label: 'Top 3 companies combined',
+          value: `${pct1(now.top3Pct)} (NVDA, AAPL, MSFT)`,
+          source: 'Fund constituent weights',
+        },
+        {
+          label: 'Tech sector',
+          value: `${pct1(now.techPct)} vs ${pct1(POLICY.techTargetPct)} target (± ${POLICY.techBandPts} pts)`,
+          source: 'Household investment policy v1.2',
+        },
+      ],
+      impacts: [
+        {
+          dimension: 'Take-home pay',
+          value: '$0 cash needed',
+          tone: 'neutral',
+          detail: 'Both phases swap holdings inside existing accounts',
+        },
+        {
+          dimension: 'Taxes',
+          value: `$0 (Phase 1) · ≈${usd(PHASE2_TAX.tax)} (Phase 2)`,
+          tone: 'caution',
+          detail: `Phase 2 realizes ${usd(PHASE2_TAX.gain)} of long-term gains at ${ltcgRate} (15% federal + 3.8% investment-income tax + 4.4% Colorado), before any loss offsets`,
+        },
+        {
+          dimension: 'Risk',
+          value: `Top 3: ${pct1(now.top3Pct)} → ${pct1(p2.top3Pct)}`,
+          tone: 'positive',
+          detail: `Tech ${pct1(now.techPct)} → ${pct1(p2.techPct)} after both phases (${pct1(p1.techPct)} after Phase 1 alone)`,
+        },
+        {
+          dimension: 'Future reserves',
+          value: `${usdK(now.techShock30)} → ${usdK(p2.techShock30)}`,
+          tone: 'positive',
+          detail: 'Estimated loss in a 30% tech drop, now vs after both phases',
+        },
+      ],
+      actionTitle:
+        "Phase 1: swap VGT for VTI + IXUS inside Maya's Roth IRA. Phase 2, after professional review: sell the legacy NVDA and AAPL lots.",
+      actionSteps: [
+        `Phase 1 ($0 tax): in ${REBALANCE.phase1.account}, sell ${usd(REBALANCE.phase1.sellVgt)} of VGT and buy ${usd(REBALANCE.phase1.buyVti)} VTI + ${usd(REBALANCE.phase1.buyIxus)} IXUS. IXUS, not VXUS, so PRT-03's harvested loss stays valid.`,
+        `Phase 1 alone leaves NVDA at ${PRT04.nvdaPhase1} and tech at ${pct1(p1.techPct)}, still outside policy.`,
+        `Phase 2 (≈${usd(PHASE2_TAX.tax)} tax): sell the legacy NVDA lot (${usd(REBALANCE.phase2.nvdaLot.value)}) and AAPL lot (${usd(REBALANCE.phase2.aaplLot.value)}), buy ${usd(REBALANCE.phase2.buyVti)} VTI. Result: NVDA ${PRT04.nvdaPhase2}, AAPL ${pct1(p2.issuers.AAPL.pct)}, MSFT ${pct1(p2.issuers.MSFT.pct)}, tech ${pct1(p2.techPct)}.`,
+      ],
+      professionalRole: 'CFP® professional',
+      professionalNote:
+        'Both spouses work in tech, so their jobs and their portfolio rise and fall together. Review whether the tech target should be lower, and whether to give appreciated shares instead of selling them.',
+      professionalQuestions: [
+        'Given both incomes come from tech, should the household tech target drop from 28% to 25%?',
+        `Instead of realizing ${usd(PHASE2_TAX.gain)} of gains in Phase 2, should some NVDA shares go to a donor-advised fund? Is part of the AAPL ESPP gain ordinary income?`,
+      ],
+      widgetType: 'etf-lookthrough',
+    },
+  ];
 }
-
-export const INITIAL_ALERTS: AgentAlert[] = [
-  {
-    id: 'alert-401k-match',
-    code: 'BEN-01',
-    category: 'benefits',
-    severity: 'high',
-    title: '401(k) Employer Match Shortfall',
-    subtitle:
-      'Devon is contributing 3.5% under a 6.0% per-paycheck match plan with no year-end true-up—leaving $3,550/yr of free compensation unclaimed.',
-    headlineValue: '+$3,550 / yr match',
-    annualValueDollars: 4558,
-    ruleTag: 'Plan SPD §4.2 · IRS §402(g) 2026',
-    ledgerRef: 'mifo:payroll/devon-2026-pp24',
-    evidence: [
-      {
-        label: 'Devon Current Election',
-        value: '3.5% ($4,970 / yr)',
-        source: 'Paystub import #PP24',
-      },
-      {
-        label: 'Employer Match Formula',
-        value: '100% up to 6.0% ($8,520 cap)',
-        source: 'Acme Cloud SPD (2026)',
-      },
-      {
-        label: 'True-Up Provision',
-        value: 'None (per-paycheck match)',
-        source: 'Plan Ruleset verified',
-      },
-      {
-        label: 'Marginal Tax Shield',
-        value: '28.4% (24% Fed + 4.4% CO)',
-        source: 'US-Tax-Rules 2026.12',
-      },
-    ],
-    impacts: [
-      {
-        dimension: 'Take-Home Pay',
-        value: '-$98 / paycheck',
-        tone: 'caution',
-        detail: 'After 28.4% pre-tax shield (-$212/mo net)',
-      },
-      {
-        dimension: 'Tax Liability',
-        value: '-$1,008 / yr',
-        tone: 'positive',
-        detail: 'Immediate federal + state income tax reduction',
-      },
-      {
-        dimension: 'Risk Profile',
-        value: 'Zero market risk',
-        tone: 'positive',
-        detail: '100% instant employer match (2.79x net-pay leverage)',
-      },
-      {
-        dimension: 'Future Reserves',
-        value: '+$98,100 (10 yr)',
-        tone: 'positive',
-        detail: '7% real compounding; cash reserve still reaches 5.8 mo',
-      },
-    ],
-    actionTitle: "Increase Devon's 401(k) deferral from 3.5% to 6.0% in HR payroll portal",
-    actionSteps: [
-      'Log into Acme Cloud HR / Fidelity NetBenefits (PreAdvisor holds no credentials).',
-      'Update pre-tax 401(k) deferral election from 3.5% to 6.0% effective next pay cycle.',
-      'Confirm employer match line rises from $191.15 to $327.69 on the following paystub import.',
-    ],
-    professionalRole: 'CFP',
-    professionalNote:
-      'Confirm whether pre-tax vs. Roth 401(k) split is optimal at the 24% federal bracket and verify emergency cash reserve target pacing (5.8 vs 6.0 months at 12-month horizon).',
-    professionalQuestions: [
-      'At 24% federal + 4.4% state marginal rate, should the incremental 2.5% stay 100% pre-tax or split with Roth 401(k)?',
-      'Does delaying the 6-month cash reserve target by ~6 weeks align with household job-stability assumptions?',
-    ],
-    widgetType: 'match-sim',
-  },
-  {
-    id: 'alert-tax-credit',
-    code: 'TAX-02',
-    category: 'tax',
-    severity: 'high',
-    title: 'Missed Child & Dependent Care Credit (Form 2441)',
-    subtitle:
-      '$7,400 in eligible after-school & day-camp payments detected in ledger with no DCFSA elected—$1,200 federal credit currently missing from 2026 tax estimate.',
-    headlineValue: '+$1,200 credit',
-    annualValueDollars: 1200,
-    ruleTag: 'IRC §21 · Form 2441 (2026)',
-    ledgerRef: 'mifo:expenses/childcare-2026',
-    evidence: [
-      {
-        label: 'Ledger-Detected Payments',
-        value: '$7,400 (11 ACH entries)',
-        source: 'Oakridge Youth Care',
-      },
-      {
-        label: 'Qualifying Dependents',
-        value: '2 children under age 13',
-        source: 'Household profile',
-      },
-      {
-        label: '2026 DCFSA Election',
-        value: '$0 (not elected)',
-        source: 'Maya & Devon paystubs',
-      },
-      {
-        label: 'Eligible Credit Rate',
-        value: '20% × $6,000 cap = $1,200',
-        source: 'IRC §21 AGI > $43k floor',
-      },
-    ],
-    impacts: [
-      {
-        dimension: 'Take-Home Pay',
-        value: '+$1,200 refund',
-        tone: 'positive',
-        detail: 'Dollar-for-dollar reduction in 2026 federal tax due',
-      },
-      {
-        dimension: 'Tax Liability',
-        value: '-$1,200 federal',
-        tone: 'positive',
-        detail: 'No upper AGI phase-out cliff on base 20% credit',
-      },
-      {
-        dimension: 'Risk Profile',
-        value: 'Low audit risk',
-        tone: 'neutral',
-        detail: 'Requires provider EIN & itemized annual receipt',
-      },
-      {
-        dimension: 'Future Reserves',
-        value: '+$1,420 / yr (2027)',
-        tone: 'positive',
-        detail: 'Electing $5,000 DCFSA next year saves $220 more/yr',
-      },
-    ],
-    actionTitle: 'Tag 11 Oakridge Youth Care entries for Form 2441 & schedule 2027 DCFSA election',
-    actionSteps: [
-      'Approve ledger classification tag #form-2441 on the 11 Oakridge Youth Care transactions ($7,400).',
-      'Download annual tax statement with EIN (84-3910482) from Oakridge portal into CPA packet.',
-      'Set open-enrollment reminder to elect $5,000 Dependent Care FSA for plan year 2027.',
-    ],
-    professionalRole: 'CPA',
-    professionalNote:
-      'Verify summer day-camp receipts exclude overnight stays and confirm whether any statutory updates to IRC §21 / DCFSA limits apply to 2026–2027 filings.',
-    professionalQuestions: [
-      'Can we confirm all $7,400 paid to Oakridge Youth Care (including June/July day camp) qualifies under Form 2441?',
-      'For 2027 open enrollment, should we elect max Dependent Care FSA plus apply the remaining $1,000 of the $6,000 two-child cap to Form 2441?',
-    ],
-    widgetType: 'tax-credit-compare',
-  },
-  {
-    id: 'alert-tlh-vxus',
-    code: 'PRT-03',
-    category: 'portfolio',
-    severity: 'medium',
-    title: 'Tax-Loss Harvest Candidate (Wash-Sale Cleared)',
-    subtitle:
-      'Taxable Lot #TLH-4418 (VXUS) sits at -$4,847 unrealized short-term loss. Zero wash-sale conflicts detected across all 6 household accounts.',
-    headlineValue: '+$1,163 tax offset',
-    annualValueDollars: 1163,
-    ruleTag: 'IRC §1091 Wash-Sale · SpecID',
-    ledgerRef: 'mifo:lots/taxable-vxus-4418',
-    evidence: [
-      {
-        label: 'Harvestable Lot',
-        value: '655 sh VXUS (basis $64.80 → $57.40)',
-        source: 'Joint Taxable Lot #4418',
-      },
-      {
-        label: 'Unrealized Loss',
-        value: '-$4,847 (Short-Term)',
-        source: 'Mark-to-market Dec 17',
-      },
-      {
-        label: 'Cross-Account Wash Scan',
-        value: '0 conflicts (6 accounts, 30d)',
-        source: 'IRAs + 401(k)s + Taxable',
-      },
-      {
-        label: 'DRIP Guard Warning',
-        value: 'VXUS DRIP ON · Ex-date in 11d',
-        source: 'Dividend schedule check',
-      },
-    ],
-    impacts: [
-      {
-        dimension: 'Take-Home Pay',
-        value: '$0 cash needed',
-        tone: 'neutral',
-        detail: 'Self-funded swap within Joint Taxable brokerage',
-      },
-      {
-        dimension: 'Tax Liability',
-        value: '-$1,163 (2026)',
-        tone: 'positive',
-        detail: 'Offsets ST gains + $3k ordinary income ($1,847 carryforward)',
-      },
-      {
-        dimension: 'Risk Profile',
-        value: '0.99 correlation',
-        tone: 'positive',
-        detail: 'VXUS (FTSE) → IXUS (MSCI) preserves international equity beta',
-      },
-      {
-        dimension: 'Future Reserves',
-        value: '+$1,163 reinvested',
-        tone: 'positive',
-        detail: 'Tax alpha compounds; note lower cost basis on replacement lot',
-      },
-    ],
-    actionTitle: 'Pause VXUS DRIP, sell Lot #4418 (SpecID), and replace with IXUS',
-    actionSteps: [
-      'Disable automatic dividend reinvestment (DRIP) on VXUS in Joint Taxable before ex-dividend date.',
-      'Place SpecID sell order for Lot #4418 (655 shares VXUS) and immediately buy ~$37,597 of IXUS.',
-      'Keep 31-day wash-sale lock active across all spouse IRAs and taxable accounts until Jan 18, 2027.',
-    ],
-    professionalRole: 'CPA & CFP',
-    professionalNote:
-      'Confirm FTSE Global All Cap ex-US (VXUS) vs. MSCI ACWI ex-USA IMI (IXUS) satisfies substantially-identical threshold and verify Schedule D short-term offset sequencing.',
-    professionalQuestions: [
-      'Any realized Q4 short-term capital gains outside the imported brokerage statements that this -$4,847 loss should offset first?',
-      'Confirm no automated purchases of Vanguard Total International index funds inside Devon’s 401(k) payroll schedule.',
-    ],
-    widgetType: 'tlh-swap',
-  },
-  {
-    id: 'alert-etf-concentration',
-    code: 'PRT-04',
-    category: 'portfolio',
-    severity: 'high',
-    title: 'Hidden Concentration Inside ETFs (Look-Through)',
-    subtitle:
-      'Holding VTI, QQQ, and VGT alongside legacy RSUs quietly pushes NVDA to 11.3%, AAPL to 9.5%, and Tech sector exposure to 45.2% (policy cap: 28%).',
-    headlineValue: '26.8% top-3 risk',
-    annualValueDollars: 0,
-    ruleTag: 'IPS Risk Guard · Constituent X-Ray',
-    ledgerRef: 'mifo:holdings/lookthrough-2026Q4',
-    evidence: [
-      {
-        label: 'Surface-Level Direct NVDA',
-        value: '5.0% ($23,750)',
-        source: 'Brokerage summary view',
-      },
-      {
-        label: 'True Look-Through NVDA',
-        value: '11.3% ($53,675) — 1.9× cap',
-        source: 'Direct + VTI + QQQ + VGT',
-      },
-      {
-        label: 'Top-3 Issuers Combined',
-        value: '26.8% (NVDA, AAPL, MSFT)',
-        source: 'ETF constituent weights',
-      },
-      {
-        label: 'Info Tech Sector Weight',
-        value: '45.2% vs 28.0% IPS target',
-        source: 'Household IPS v1.2',
-      },
-    ],
-    impacts: [
-      {
-        dimension: 'Take-Home Pay',
-        value: '$0 cashflow impact',
-        tone: 'neutral',
-        detail: 'Rebalancing inside 401(k)/IRA first avoids cash outlay',
-      },
-      {
-        dimension: 'Tax Liability',
-        value: '$0 (IRA) / $340 LTCG',
-        tone: 'neutral',
-        detail: '$50k VGT trim inside tax-advantaged accounts is tax-free',
-      },
-      {
-        dimension: 'Risk Profile',
-        value: '-13.1% tech overlap',
-        tone: 'positive',
-        detail: 'Reduces Top-3 issuer concentration from 26.8% → 18.6%',
-      },
-      {
-        dimension: 'Future Reserves',
-        value: 'Lower drawdown tail',
-        tone: 'positive',
-        detail: 'Cuts estimated -30% tech shock drawdown by ~$21,400',
-      },
-    ],
-    actionTitle: 'Trim $50k VGT inside IRA/401(k) into VTI + VXUS; stage legacy RSU trim',
-    actionSteps: [
-      'Reallocate $50,000 of VGT held in tax-advantaged accounts into $30,000 VTI + $20,000 VXUS ($0 tax event).',
-      'Optional Phase 2: Review staged $12,000 LTCG trim of direct NVDA RSU lot (~$340 est. tax) to bring NVDA under 6% cap.',
-      'Record updated IPS rebalancing tolerance bands (±5%) in household journal.',
-    ],
-    professionalRole: 'CFP',
-    professionalNote:
-      'Review whether household human-capital correlation (both spouses work in enterprise software/tech) warrants an even stricter Information Technology sector cap (e.g., 25%).',
-    professionalQuestions: [
-      'Given both Maya and Devon earn W-2 income in technology, should we lower the household Tech sector cap from 28% to 25%?',
-      'Should we pair the legacy NVDA RSU trim with charitable donor-advised fund (DAF) gifting instead of realizing LTCG?',
-    ],
-    widgetType: 'etf-lookthrough',
-  },
-];
 
 export const INITIAL_CHECKLIST: ChecklistItem[] = [
   // Benefits
   {
     id: 'chk-ben-1',
     pillar: 'benefits',
-    title: '401(k) Employer Match Pacing',
-    summary: 'Devon at 3.5% vs 6.0% match cap (no true-up) — $3,550/yr gap',
+    title: '401(k) employer match',
+    summary: `Devon at ${PLAN_401K.devonCurrentPct.toFixed(1)}% vs ${PLAN_401K.matchCapPct.toFixed(1)}% match, no catch-up: ${usd(simulateDevon401k(PLAN_401K.matchCapPct).deltaMatch)}/yr gap`,
     status: 'action',
     linkedAlertId: 'alert-401k-match',
-    lastChecked: 'Today, 08:42 AM',
+    lastChecked: 'Dec 17',
   },
   {
     id: 'chk-ben-2',
     pillar: 'benefits',
-    title: 'HSA Family Contribution Limit',
-    summary: 'On pace for $8,750 family max (2026); payroll deduction verified',
+    title: 'HSA family limit',
+    summary: 'On pace for the $8,750 family limit (2026)',
     status: 'optimal',
-    lastChecked: 'Dec 15, 2026',
+    lastChecked: 'Dec 15',
   },
   {
     id: 'chk-ben-3',
     pillar: 'benefits',
-    title: 'Maya 401(k) Annual Cap Guard',
-    summary: '13.0% rate reaches $24,500 on PP26 without early match cutoff',
+    title: "Maya's 401(k) annual limit",
+    summary: `13.0% of ${usd(HOUSEHOLD.mayaSalary)} = ${usd(MAYA_401K_EMPLOYEE)}, within the ${usd(PLAN_401K.limit2026)} limit`,
     status: 'optimal',
-    lastChecked: 'Dec 15, 2026',
+    lastChecked: 'Dec 15',
   },
   {
     id: 'chk-ben-4',
     pillar: 'benefits',
-    title: 'Dependent Care FSA (2027 Open Enrollment)',
-    summary: 'Queued for Nov 2027 election ($5,000 pre-tax vs Form 2441)',
+    title: 'Dependent Care FSA (next enrollment)',
+    summary: `Limit is now ${usd(DEPENDENT_CARE.dcfsaLimit)}; a ${usd(DEPENDENT_CARE.dcfsaElection)} election is worth ≈${usd(DEPENDENT_CARE.dcfsaTotal)}/yr`,
     status: 'monitoring',
     linkedAlertId: 'alert-tax-credit',
-    lastChecked: 'Today, 08:42 AM',
+    lastChecked: 'Dec 17',
   },
   // Tax
   {
     id: 'chk-tax-1',
     pillar: 'tax',
-    title: 'Child & Dependent Care Credit (Form 2441)',
-    summary: '$7,400 eligible expenses found in ledger — $1,200 credit untagged',
+    title: 'Child & dependent care credit',
+    summary: `${usd(DEPENDENT_CARE.careSpend)} eligible; ${usd(DEPENDENT_CARE.credit2026)} credit not yet tagged`,
     status: 'action',
     linkedAlertId: 'alert-tax-credit',
-    lastChecked: 'Today, 08:42 AM',
+    lastChecked: 'Dec 17',
   },
   {
     id: 'chk-tax-2',
     pillar: 'tax',
-    title: 'Safe-Harbor W-4 Withholding Check',
-    summary: 'YTD withholding at 104% of prior-year tax; zero underpayment penalty risk',
-    status: 'optimal',
-    lastChecked: 'Dec 10, 2026',
+    title: 'Withholding safe harbor',
+    summary: `Withholding projects to ${SAFE_HARBOR.projectedPct}% of 2025 tax, but above $150k AGI the safe harbor is ${SAFE_HARBOR.requiredPct}%. Top up ≈${usd(SAFE_HARBOR.shortfall)}: extra withholding on the last 2026 paycheck, or a Q4 estimate by ${SAFE_HARBOR.q4Due}.`,
+    status: 'action',
+    lastChecked: 'Dec 17',
   },
   {
     id: 'chk-tax-3',
     pillar: 'tax',
-    title: 'Year-End Capital Gains & Loss Offset',
-    summary: 'Lot #4418 VXUS eligible for -$4,847 short-term harvest before Dec 31',
+    title: 'Year-end loss harvest',
+    summary: `VXUS lot #${TLH.lot.split('-')[1]}: -${usd(TLH.loss)}, sell by ${TLH.sellBy}`,
     status: 'action',
     linkedAlertId: 'alert-tlh-vxus',
-    lastChecked: 'Today, 08:42 AM',
+    lastChecked: 'Dec 17',
   },
   {
     id: 'chk-tax-4',
     pillar: 'tax',
-    title: '529 Colorado State Tax Deduction',
-    summary: '$4,800 contributed to CollegeInvest; CO 4.4% deduction ($211) logged',
+    title: 'Colorado 529 deduction',
+    summary: `${usd(CO_529.contribution)} to CollegeInvest → ${usd(CO_529.saving)} Colorado tax saved`,
     status: 'optimal',
-    lastChecked: 'Dec 01, 2026',
+    lastChecked: 'Dec 1',
   },
   // Portfolio
   {
     id: 'chk-prt-1',
     pillar: 'portfolio',
-    title: 'ETF Look-Through Concentration',
-    summary: 'NVDA 11.3% & Tech 45.2% exceed IPS limits across VTI/QQQ/VGT',
+    title: 'Concentration inside funds',
+    summary: `NVDA ${PRT04.nvdaNow} and tech ${pct1(EXPOSURE_NOW.techPct)} exceed policy`,
     status: 'action',
     linkedAlertId: 'alert-etf-concentration',
-    lastChecked: 'Today, 08:42 AM',
+    lastChecked: 'Dec 17',
   },
   {
     id: 'chk-prt-2',
     pillar: 'portfolio',
-    title: 'Tax-Loss Harvesting & Wash-Sale Scan',
-    summary: '6 accounts scanned; 1 actionable lot (VXUS → IXUS), DRIP alert active',
+    title: 'Wash-sale scan',
+    summary: '6 accounts + pending proposals checked; pause VXUS reinvestment in 2 accounts',
     status: 'action',
     linkedAlertId: 'alert-tlh-vxus',
-    lastChecked: 'Today, 08:42 AM',
+    lastChecked: 'Dec 17',
   },
   {
     id: 'chk-prt-3',
     pillar: 'portfolio',
-    title: 'Cash Sweep & Treasury Yield',
-    summary: '$54,000 emergency reserve earning 4.35% APY in Treasury MMF (CO state-exempt)',
+    title: 'Emergency cash yield',
+    summary: `${usd(HOUSEHOLD.liquidCash)} reserve in a Treasury money market fund (4.35% at snapshot)`,
     status: 'optimal',
-    lastChecked: 'Dec 12, 2026',
+    lastChecked: 'Dec 12',
   },
   {
     id: 'chk-prt-4',
     pillar: 'portfolio',
-    title: 'Asset Location (Taxable vs IRA)',
-    summary: 'Fixed income & high-yield REITs properly sheltered in Traditional IRA',
+    title: 'Asset location',
+    summary: "Bonds (BND) held in Devon's traditional IRA",
     status: 'monitoring',
-    lastChecked: 'Dec 08, 2026',
-  },
-];
-
-export const INITIAL_GOALS: HouseholdGoal[] = [
-  {
-    id: 'goal-retirement',
-    title: 'Annual Retirement Contributions + Match',
-    category: 'benefits',
-    currentValue: 41440,
-    targetValue: 48540,
-    unit: 'currency',
-    displayCurrent: '$41,440',
-    displayTarget: '$48,540 / yr',
-    linkedAlertId: 'alert-401k-match',
-    note: 'Approving BEN-01 adds +$7,100/yr (employee + employer match)',
-  },
-  {
-    id: 'goal-reserve',
-    title: 'Emergency Cash Reserve Runway',
-    category: 'benefits',
-    currentValue: 4.5,
-    targetValue: 6.0,
-    unit: 'months',
-    displayCurrent: '4.5 mo ($54k)',
-    displayTarget: '6.0 mo ($72k)',
-    note: 'Saving $1,500/mo into Treasury MMF (4.35% APY)',
-  },
-  {
-    id: 'goal-tax',
-    title: '2026 Identified Tax & Match Capture',
-    category: 'tax',
-    currentValue: 211,
-    targetValue: 6921,
-    unit: 'currency',
-    displayCurrent: '$211 captured',
-    displayTarget: '$6,921 available',
-    note: 'Includes match, tax shield, Form 2441, and TLH',
-  },
-  {
-    id: 'goal-concentration',
-    title: 'Single-Issuer Look-Through Cap',
-    category: 'portfolio',
-    currentValue: 11.3,
-    targetValue: 6.0,
-    unit: 'percent-max',
-    displayCurrent: '11.3% (NVDA)',
-    displayTarget: '≤ 6.0% max',
-    linkedAlertId: 'alert-etf-concentration',
-    note: 'Exceeded via hidden overlap in VTI, QQQ, and VGT',
+    lastChecked: 'Dec 8',
   },
 ];
 
 export const INITIAL_JOURNAL: JournalEntry[] = [
   {
-    id: 'jrn-001',
-    timestamp: '2026-12-12 09:15 MT',
-    commitHash: 'mifo:7c41e9',
-    category: 'portfolio',
-    title: 'Verified Idle Checking Sweep to Treasury MMF',
-    decision: 'Verified',
-    estimatedImpact: '+$1,690 / yr interest (state-tax exempt)',
-    actor: 'Maya Patel',
-    rationale: 'Moved $42,000 excess checking balance from 0.20% bank account to 4.35% Treasury MMF.',
-  },
-  {
     id: 'jrn-002',
-    timestamp: '2026-12-01 14:22 MT',
-    commitHash: 'mifo:5a19b2',
+    timestamp: '2026-12-12 09:15',
+    ref: 'entry 002',
+    category: 'portfolio',
+    title: 'Moved idle checking to a Treasury money market fund',
+    decision: 'Recorded',
+    estimatedImpact: `+${usd(CASH_SWEEP.gain)}/yr interest`,
+    actor: 'Maya Patel',
+    rationale: `Moved ${usd(CASH_SWEEP.principal)} from a 0.20% checking account to a 4.35% Treasury money market fund.`,
+  },
+  {
+    id: 'jrn-001',
+    timestamp: '2026-12-01 14:22',
+    ref: 'entry 001',
     category: 'tax',
-    title: 'Logged 2026 Colorado 529 Contribution Deduction',
-    decision: 'Verified',
-    estimatedImpact: '-$211 CO state tax',
+    title: 'Logged 2026 Colorado 529 deduction',
+    decision: 'Recorded',
+    estimatedImpact: `-${usd(CO_529.saving)} Colorado tax`,
     actor: 'Devon Patel',
-    rationale: 'Confirmed $4,800 CollegeInvest transfers tagged for 2026 CPA filing packet.',
+    rationale: `Tagged ${usd(CO_529.contribution)} of CollegeInvest transfers for the 2026 CPA packet.`,
     professionalFlag: 'CPA',
-  },
-];
-
-export const SURFACE_HOLDINGS: EtfHolding[] = [
-  {
-    ticker: 'VTI',
-    name: 'Vanguard Total Stock Market ETF',
-    account: 'Joint Taxable + 401(k)',
-    value: 180500,
-    weightPct: 38.0,
-    category: 'Broad US',
-    color: '#0f766e',
-  },
-  {
-    ticker: 'QQQ',
-    name: 'Invesco Nasdaq-100 ETF',
-    account: 'Joint Taxable',
-    value: 104500,
-    weightPct: 22.0,
-    category: 'Growth / Tech',
-    color: '#2563eb',
-  },
-  {
-    ticker: 'VXUS',
-    name: 'Vanguard Total International ETF',
-    account: 'Joint Taxable + IRA',
-    value: 76000,
-    weightPct: 16.0,
-    category: 'International',
-    color: '#64748b',
-  },
-  {
-    ticker: 'VGT',
-    name: 'Vanguard Information Tech ETF',
-    account: 'Roth IRA + 401(k)',
-    value: 66500,
-    weightPct: 14.0,
-    category: 'Growth / Tech',
-    color: '#4f46e5',
-  },
-  {
-    ticker: 'NVDA',
-    name: 'NVIDIA Corp. (Legacy RSU)',
-    account: 'Joint Taxable',
-    value: 23750,
-    weightPct: 5.0,
-    category: 'Direct Equity',
-    color: '#d97706',
-  },
-  {
-    ticker: 'AAPL',
-    name: 'Apple Inc. (Legacy ESPP)',
-    account: 'Joint Taxable',
-    value: 14250,
-    weightPct: 3.0,
-    category: 'Direct Equity',
-    color: '#ea580c',
-  },
-  {
-    ticker: 'BND',
-    name: 'Vanguard Total Bond Market ETF',
-    account: 'Traditional IRA',
-    value: 9500,
-    weightPct: 2.0,
-    category: 'Fixed Income',
-    color: '#94a3b8',
-  },
-];
-
-export const LOOKTHROUGH_ISSUERS: LookthroughIssuer[] = [
-  {
-    ticker: 'NVDA',
-    company: 'NVIDIA Corp.',
-    sector: 'Information Technology',
-    policyCapPct: 6.0,
-    sources: { direct: 5.0, vti: 2.3, qqq: 1.9, vgt: 2.1 },
-    rebalancedPct: 5.7,
-  },
-  {
-    ticker: 'AAPL',
-    company: 'Apple Inc.',
-    sector: 'Information Technology',
-    policyCapPct: 6.0,
-    sources: { direct: 3.0, vti: 2.4, qqq: 1.9, vgt: 2.2 },
-    rebalancedPct: 6.4,
-  },
-  {
-    ticker: 'MSFT',
-    company: 'Microsoft Corp.',
-    sector: 'Information Technology',
-    policyCapPct: 6.0,
-    sources: { direct: 0.0, vti: 2.2, qqq: 1.8, vgt: 2.0 },
-    rebalancedPct: 4.5,
-  },
-  {
-    ticker: 'AVGO',
-    company: 'Broadcom Inc.',
-    sector: 'Information Technology',
-    policyCapPct: 6.0,
-    sources: { direct: 0.0, vti: 0.9, qqq: 1.1, vgt: 1.2 },
-    rebalancedPct: 2.2,
-  },
-  {
-    ticker: 'AMZN',
-    company: 'Amazon.com Inc.',
-    sector: 'Consumer Discretionary',
-    policyCapPct: 6.0,
-    sources: { direct: 0.0, vti: 1.5, qqq: 1.2, vgt: 0.0 },
-    rebalancedPct: 2.9,
-  },
-  {
-    ticker: 'META',
-    company: 'Meta Platforms Inc.',
-    sector: 'Communication Services',
-    policyCapPct: 6.0,
-    sources: { direct: 0.0, vti: 1.1, qqq: 1.0, vgt: 0.0 },
-    rebalancedPct: 2.2,
   },
 ];

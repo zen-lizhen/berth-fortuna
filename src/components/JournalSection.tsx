@@ -1,43 +1,40 @@
 import React, { useState } from 'react';
 import { JournalEntry } from '../types';
-import { BookOpen, CheckCircle2, GitCommitHorizontal, RotateCcw, UserCheck, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, CircleDot, RotateCcw, UserCheck, XCircle } from 'lucide-react';
 
 interface JournalSectionProps {
   entries: JournalEntry[];
 }
 
-export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
-  const [filter, setFilter] = useState<'all' | 'Approved' | 'Dismissed' | 'Verified'>('all');
+const FILTERS = ['all', 'Approved', 'Dismissed', 'Recorded'] as const;
 
-  const filtered =
-    filter === 'all' ? entries : entries.filter((entry) => entry.decision === filter);
+export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
+  const filtered = filter === 'all' ? entries : entries.filter((entry) => entry.decision === filter);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700">
             <BookOpen className="h-3.5 w-3.5" />
-            mifo Decision Journal (Audit Trail)
+            Decision journal (simulated, this browser only)
           </div>
-          <h2 className="mt-1 text-lg font-bold text-slate-900">
-            Every decision is human-approved and logged
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Approving or dismissing alerts above appends an immutable rationale entry here—ready for future tax seasons and professional reviews.
+          <h2 className="mt-1 text-lg font-bold text-slate-900">Every decision is yours, with the reason recorded</h2>
+          <p className="mt-0.5 text-xs text-slate-700">
+            Approving or dismissing an alert adds an entry here, for next tax season and your professionals. Entries are
+            append-only in the product; in this demo they are saved in your browser and cleared by “Reset demo”.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {(['all', 'Approved', 'Dismissed', 'Verified'] as const).map((tab) => (
+          {FILTERS.map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                filter === tab
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+              className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                filter === tab ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900'
               }`}
             >
               {tab === 'all' ? `All (${entries.length})` : tab}
@@ -48,8 +45,8 @@ export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
 
       <div className="mt-5 space-y-3">
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
-            No journal entries match this filter yet. Approve or dismiss an alert to record a new entry.
+          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-700">
+            No entries match this filter yet. Approve or dismiss an alert to add one.
           </div>
         ) : (
           filtered.map((entry) => (
@@ -59,52 +56,51 @@ export const JournalSection: React.FC<JournalSectionProps> = ({ entries }) => {
             >
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 shrink-0">
-                  {entry.decision === 'Approved' || entry.decision === 'Verified' ? (
+                  {entry.decision === 'Approved' ? (
                     <CheckCircle2 className="h-4.5 w-4.5 text-teal-600" />
                   ) : entry.decision === 'Dismissed' ? (
-                    <XCircle className="h-4.5 w-4.5 text-slate-400" />
+                    <XCircle className="h-4.5 w-4.5 text-slate-500" />
+                  ) : entry.decision === 'Recorded' ? (
+                    <CircleDot className="h-4.5 w-4.5 text-indigo-600" />
                   ) : (
                     <RotateCcw className="h-4.5 w-4.5 text-amber-600" />
                   )}
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-slate-900">{entry.title}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         entry.decision === 'Approved'
                           ? 'bg-teal-100 text-teal-800'
-                          : entry.decision === 'Verified'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          : entry.decision === 'Recorded'
+                          ? 'bg-indigo-100 text-indigo-800'
                           : entry.decision === 'Dismissed'
-                          ? 'bg-slate-200 text-slate-700'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-slate-200 text-slate-800'
+                          : 'bg-amber-100 text-amber-900'
                       }`}
                     >
                       {entry.decision}
                     </span>
                     {entry.professionalFlag && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
-                        <UserCheck className="h-2.5 w-2.5" />
-                        Confirm w/ {entry.professionalFlag}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-800 ring-1 ring-indigo-200">
+                        <UserCheck className="h-3 w-3" />
+                        Confirm with {entry.professionalFlag}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{entry.rationale}</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-                    <span>Actor: {entry.actor}</span>
-                    <span>·</span>
-                    <span className="font-medium text-teal-800">{entry.estimatedImpact}</span>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-700">{entry.rationale}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-700">
+                    <span>By {entry.actor}</span>
+                    <span aria-hidden>·</span>
+                    <span className="font-semibold text-teal-800">{entry.estimatedImpact}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2 text-[11px] text-slate-500 sm:flex-col sm:items-end">
-                <span className="inline-flex items-center gap-1 font-mono-code rounded bg-white px-2 py-0.5 text-[10px] text-slate-600 ring-1 ring-slate-200">
-                  <GitCommitHorizontal className="h-3 w-3 text-slate-400" />
-                  {entry.commitHash}
-                </span>
+              <div className="flex shrink-0 items-center gap-2 text-[11px] text-slate-700 sm:flex-col sm:items-end">
+                <span className="font-mono-code rounded bg-white px-2 py-0.5 text-[11px] text-slate-700 ring-1 ring-slate-200">{entry.ref}</span>
                 <span className="tabular-nums">{entry.timestamp}</span>
               </div>
             </div>

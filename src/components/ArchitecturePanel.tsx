@@ -4,357 +4,281 @@ import {
   Cloud,
   Cpu,
   Database,
+  ExternalLink,
   FileCode2,
-  GitBranch,
   HardDrive,
   KeyRound,
   Lock,
+  NotebookPen,
   Puzzle,
   Server,
   ShieldCheck,
 } from 'lucide-react';
+import ruleYaml from '../../knowledge/us-tax-2026/irc-21-dependent-care.yaml?raw';
+import etfSkill from '../../skills/etf-xray/SKILL.md?raw';
+import tlhSkill from '../../skills/tlh-guard/SKILL.md?raw';
+import {
+  DEPENDENT_CARE,
+  LICENSE_URL,
+  REPO_URL,
+  simulateDevon401k,
+  sourceUrl,
+  usd,
+  usdSigned,
+} from '../lib/model';
+
+const SAMPLE_FILES = {
+  rule: { path: 'knowledge/us-tax-2026/irc-21-dependent-care.yaml', label: 'Tax rule', content: ruleYaml },
+  etf: { path: 'skills/etf-xray/SKILL.md', label: 'Skill: etf-xray', content: etfSkill },
+  tlh: { path: 'skills/tlh-guard/SKILL.md', label: 'Skill: tlh-guard', content: tlhSkill },
+};
+
+const ben = simulateDevon401k(6);
+const LEDGER_SAMPLE = `; Illustrative ledger entries (fictional household, simulated)
+; status: pending your approval · bank logins used: none
+
+2026-12-17 * "Devon 401(k) contribution proposal (BEN-01)"
+  ; rule: plan document §4.2 (no year-end catch-up)
+  ; impact: ${usdSigned(ben.deltaMatch)}/yr match, ${usd(ben.annualTaxDeferred)}/yr tax deferred
+  approval_state  "pending"
+  confirm_with    "CFP professional"
+
+2026-12-17 * "Tag ${DEPENDENT_CARE.provider} for Form 2441 (TAX-02)"
+  ; matched ${DEPENDENT_CARE.payments} payments, ${usd(DEPENDENT_CARE.careSpend)} (EIN XX-XXX0482)
+  Expenses:Childcare:Oakridge  #form-2441
+  est_credit_usd  ${DEPENDENT_CARE.credit2026}`;
 
 type DeployMode = 'private' | 'hosted' | 'skills';
-type ArtifactTab = 'ledger' | 'rules' | 'skill';
 
 const DEPLOY_MODES: Record<
   DeployMode,
-  {
-    title: string;
-    subtitle: string;
-    badge: string;
-    egress: string;
-    credentials: string;
-    models: string;
-    writes: string;
-    bestFor: string;
-  }
+  { title: string; subtitle: string; egress: string; credentials: string; models: string; writes: string }
 > = {
   private: {
-    title: 'Isolated Private Deploy',
-    subtitle: 'Run entirely on your own laptop, home server, or private VPC container.',
-    badge: 'Ultimate Privacy',
-    egress: 'Zero external financial data egress (local Ollama / vLLM or zero-retention API)',
-    credentials: 'No bank logins — CSV / OFX / paystub PDFs parsed locally into mifo',
-    models: 'Local weights (Llama, Qwen, Gemma) or BYO API key (Claude, Gemini, GPT)',
-    writes: 'Approval-gated dry-run diffs only; cryptographic commit per decision',
-    bestFor: 'Privacy-first households, engineers, and family offices',
+    title: 'Private deploy',
+    subtitle: 'Runs on your laptop, home server or private cloud.',
+    egress: 'With a local model, no financial data leaves your machine. With an API model, choose a provider with zero data retention.',
+    credentials: 'No bank logins: statements (CSV, OFX, paystub PDFs) are parsed locally',
+    models: 'Local models (Llama, Qwen, Gemma) or your own API key (Claude, Gemini, GPT)',
+    writes: 'Proposals only; you approve each one and every decision is journaled',
   },
   hosted: {
-    title: 'Managed Hosted Provider',
-    subtitle: 'Zero-setup encrypted cloud workspace with automatic ruleset updates.',
-    badge: 'Turnkey Setup',
-    egress: 'Tenant-isolated encrypted vault; bring-your-own-key (BYOK) supported',
-    credentials: 'Statement dropzone + optional read-only aggregator (never write-enabled)',
-    models: 'Switch model provider anytime — zero lock-in to a single AI vendor',
-    writes: 'Human-in-the-loop approval required before any ledger tag or export',
-    bestFor: 'Busy households wanting continuous monitoring without self-hosting',
+    title: 'Hosted',
+    subtitle: 'An encrypted workspace with tax-rule updates included.',
+    egress: 'Each household isolated and encrypted; bring-your-own-key supported',
+    credentials: 'Statement upload, plus an optional read-only aggregator (never write access)',
+    models: 'Switch model provider at any time',
+    writes: 'You approve before any ledger tag or export',
   },
   skills: {
-    title: 'Skills in Existing Everyday Agent',
-    subtitle: 'Install PreAdvisor specialist skills directly into your personal AI agent.',
-    badge: 'Composable Skills',
-    egress: 'Inherits your existing agent sandbox and data governance policies',
-    credentials: 'Reads your local mifo ledger via standard MCP / CLI tool boundary',
-    models: 'Runs on whatever model powers your daily agent (Antigravity, Claude, Codex)',
-    writes: 'Emits structured proposals + CPA/CFP briefs; ledger stays read-only by default',
-    bestFor: 'Users already orchestrating life & work inside an everyday AI assistant',
+    title: 'Skills in your own agent',
+    subtitle: 'Add Groundwork’s specialist skills to the AI assistant you already use.',
+    egress: 'Inherits your agent’s sandbox and data rules',
+    credentials: 'Reads your local ledger through a standard tool boundary (MCP or CLI)',
+    models: 'Runs on whatever model powers your agent',
+    writes: 'Emits proposals and professional briefs; the ledger stays read-only by default',
   },
 };
 
-const ARTIFACT_SNIPPETS: Record<ArtifactTab, { filename: string; lang: string; content: string }> = {
-  ledger: {
-    filename: 'mifo/journal/2026-12-17-proposed.diff',
-    lang: 'diff',
-    content: `# mifo open-source ledger (read-only agent dry-run)
-# Status: PENDING_USER_APPROVAL | Bank Credentials: NONE
+const ExtLink: React.FC<{ href: string; children: React.ReactNode; className?: string }> = ({ href, children, className = '' }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noreferrer"
+    className={`inline-flex items-center gap-1 font-medium text-teal-800 underline decoration-teal-300 underline-offset-2 hover:decoration-teal-700 ${className}`}
+  >
+    {children}
+    <ExternalLink className="h-3 w-3 shrink-0" />
+  </a>
+);
 
-+ 2026-12-17 * "Devon 401(k) Election Proposal (BEN-01)"
-+   ; rule: US-Tax-Rules-2026.12 / Acme-SPD-4.2 (no true-up)
-+   ; impact: +$3,550/yr match, -$1,008/yr tax, -$98/biweekly net
-+   metadata:approval_state   "pending_human_signoff"
-+   metadata:confirm_with     "CFP"
+const LAYERS = [
+  {
+    icon: Database,
+    color: 'bg-teal-700',
+    tag: 'Data',
+    title: 'Local-first ledger',
+    body: 'Plain-text ledger (mifo) for paystubs, tax lots and cash flows. Open-source release planned; this demo uses fictional data.',
+    link: null,
+  },
+  {
+    icon: BookOpen,
+    color: 'bg-indigo-700',
+    tag: 'Knowledge',
+    title: 'Open tax rules',
+    body: 'Year-versioned rules that cite the statute, not a model’s memory.',
+    link: { href: sourceUrl('knowledge', 'tree'), label: 'knowledge/' },
+  },
+  {
+    icon: Puzzle,
+    color: 'bg-slate-900',
+    tag: 'Skills',
+    title: 'Open specialist skills',
+    body: 'match-optimizer, dependent-care-planner, tlh-guard, etf-xray: each proposes, none can trade.',
+    link: { href: sourceUrl('skills', 'tree'), label: 'skills/' },
+  },
+  {
+    icon: Cpu,
+    color: 'bg-amber-600',
+    tag: 'Runtime',
+    title: 'Private, hosted or in your agent',
+    body: 'Run it privately, use a hosted version, or add the skills to your own agent. Works with any model.',
+    link: null,
+  },
+];
 
-+ 2026-12-17 * "Tag Oakridge Youth Care for Form 2441 (TAX-02)"
-+   ; matched 11 ACH entries totaling $7,400.00 (EIN 84-3910482)
-+   Expenses:Childcare:Oakridge  #form-2441-eligible
-+   metadata:est_credit_usd   1200.00`,
-  },
-  rules: {
-    filename: 'knowledge/us-tax-2026/irc-21-dependent-care.yaml',
-    lang: 'yaml',
-    content: `rule_id: us.irc.21.dependent_care_credit
-tax_year: 2026
-effective_date: 2026-01-01
-source_citation: "26 U.S.C. § 21 · IRS Form 2441"
-auditable: true
-parameters:
-  max_qualifying_expenses:
-    one_dependent: 3000
-    two_or_more_dependents: 6000
-  agi_floor_credit_rate: 0.20   # applies above $43,000 AGI
-  requires_both_spouses_earned_income: true
-  dcfsa_coordination: "subtract_dcfsa_from_cap_first"
-confirm_with_professional:
-  role: CPA
-  checks:
-    - "Verify provider EIN and itemized annual receipt"
-    - "Exclude overnight camps (day camps qualify)"`,
-  },
-  skill: {
-    filename: 'skills/etf-lookthrough-xray/SKILL.md',
-    lang: 'markdown',
-    content: `---
-name: etf-lookthrough-xray
-version: 0.4.2
-permissions: [ledger:read, market_constituents:read]
-writes_allowed: false
-model_agnostic: true
----
-## Trigger
-Run monthly or whenever a new equity/ETF lot enters \`mifo\`.
-
-## Procedure
-1. Read all household holdings across taxable, 401(k), IRA, and HSA.
-2. Expand ETFs (VTI, QQQ, VGT, VXUS, etc.) into issuer weights.
-3. Sum direct equity + ETF constituent exposure per issuer & sector.
-4. Flag any issuer > IPS single-stock cap (default 6.0%) or sector cap.
-5. Output evidence, tax-aware rebalance options, and CFP review notes.`,
-  },
-};
+/** Compact version shown near the top of the dashboard. */
+export const ArchitectureStrip: React.FC<{ onOpenDetails: () => void }> = ({ onOpenDetails }) => (
+  <section aria-labelledby="arch-strip-title" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <h2 id="arch-strip-title" className="flex items-center gap-2 text-sm font-bold text-slate-900">
+        <ShieldCheck className="h-4 w-4 text-teal-700" />
+        How it’s built: your ledger, open rules and skills, any model
+      </h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        <ExtLink href={REPO_URL}>Source on GitHub</ExtLink>
+        <ExtLink href={LICENSE_URL}>MIT License</ExtLink>
+        <button type="button" onClick={onOpenDetails} className="min-h-9 font-semibold text-slate-800 underline underline-offset-2 hover:text-slate-950">
+          Architecture details
+        </button>
+      </div>
+    </div>
+    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      {LAYERS.map(({ icon: Icon, color, tag, title, body, link }) => (
+        <div key={tag} className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white ${color}`}>
+            <Icon className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">{tag}</div>
+            <div className="text-sm font-bold text-slate-900">{title}</div>
+            <p className="mt-0.5 text-xs leading-snug text-slate-700">{body}</p>
+            {link && (
+              <div className="mt-1 text-xs">
+                <ExtLink href={link.href}>
+                  <code className="font-mono-code">{link.label}</code>
+                </ExtLink>
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+);
 
 export const ArchitecturePanel: React.FC = () => {
   const [deployMode, setDeployMode] = useState<DeployMode>('private');
-  const [artifactTab, setArtifactTab] = useState<ArtifactTab>('ledger');
-
+  const [fileTab, setFileTab] = useState<keyof typeof SAMPLE_FILES | 'ledger'>('rule');
   const activeDeploy = DEPLOY_MODES[deployMode];
-  const activeSnippet = ARTIFACT_SNIPPETS[artifactTab];
+  const active =
+    fileTab === 'ledger'
+      ? { path: 'Illustrative ledger entry (not a file in the repo)', content: LEDGER_SAMPLE, label: 'Ledger' }
+      : SAMPLE_FILES[fileTab];
 
   return (
     <section className="space-y-6">
-      {/* Intro Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-200">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Open & Private Architecture
-            </div>
-            <h2 className="mt-3 font-serif-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
-              Own your ledger. Audit every rule. Choose your runtime.
-            </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
-              Unlike closed balance trackers that harvest bank credentials or sell financial products,
-              PreAdvisor separates your financial state, tax knowledge, and specialist agent skills into
-              three open-source layers—with approval-gated writes and zero model lock-in.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2 text-xs font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <KeyRound className="h-3.5 w-3.5 text-teal-700" /> No Bank Credentials
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <Lock className="h-3.5 w-3.5 text-teal-700" /> Approval-Gated Writes
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <GitBranch className="h-3.5 w-3.5 text-teal-700" /> Journaled Decisions
-            </span>
-          </div>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-200">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          Open and private by design
         </div>
-
-        {/* 4-Layer Open Stack */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white">
-              <Database className="h-4.5 w-4.5" />
-            </div>
-            <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-teal-700">
-              Layer 1 · Data
-            </div>
-            <h3 className="mt-0.5 text-sm font-bold text-slate-900">
-              Open-Source Ledger (mifo)
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Local-first, plain-text double-entry ledger capturing paystubs, tax lots, and cashflows.
-              Live-used since Oct 2026; portable and version-controlled.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-700 text-white">
-              <BookOpen className="h-4.5 w-4.5" />
-            </div>
-            <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
-              Layer 2 · Knowledge
-            </div>
-            <h3 className="mt-0.5 text-sm font-bold text-slate-900">
-              Open Financial Knowledge
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Auditable, year-versioned tax rules, IRS thresholds, wash-sale logic, and ETF constituent
-              tables—citing exact statutes rather than opaque LLM guesses.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <Puzzle className="h-4.5 w-4.5" />
-            </div>
-            <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-              Layer 3 · Context Engineering
-            </div>
-            <h3 className="mt-0.5 text-sm font-bold text-slate-900">
-              Open Specialist Skills
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Modular skills (<code className="font-mono-code text-[11px]">match-optimizer</code>,{' '}
-              <code className="font-mono-code text-[11px]">tlh-guard</code>,{' '}
-              <code className="font-mono-code text-[11px]">etf-xray</code>) that enforce dry-run
-              simulation and professional handoff checklists.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-600 text-white">
-              <Cpu className="h-4.5 w-4.5" />
-            </div>
-            <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-700">
-              Layer 4 · Runtime
-            </div>
-            <h3 className="mt-0.5 text-sm font-bold text-slate-900">
-              Private, Hosted, or Any Model
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Deploy isolated for total privacy, pick a managed host, swap any model API (or local
-              weights), or install straight into your existing agent.
-            </p>
-          </div>
+        <h2 className="mt-3 font-serif-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+          Own your ledger. Read every rule. Choose your runtime.
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
+          Groundwork keeps your financial records, the tax knowledge and the specialist skills in separate layers. Skills
+          propose; you approve; nothing is executed at a bank or broker. The demo’s source, sample rules and skills are{' '}
+          <ExtLink href={REPO_URL}>on GitHub</ExtLink> under the <ExtLink href={LICENSE_URL}>MIT License</ExtLink>.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-slate-800">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+            <KeyRound className="h-3.5 w-3.5 text-teal-700" /> No bank logins
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+            <Lock className="h-3.5 w-3.5 text-teal-700" /> You approve every change
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+            <NotebookPen className="h-3.5 w-3.5 text-teal-700" /> Decisions journaled
+          </span>
         </div>
+        <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
+          <strong>This demo:</strong> a static page with a fictional household. It connects to nothing, and the journal is
+          kept only in this browser. The deployment options below are the planned product.
+        </p>
       </div>
 
-      {/* Deployment Explorer + Inspectable Artifacts */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Deployment Selector */}
-        <div className="min-w-0 lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h3 className="text-sm font-bold text-slate-900">Choose Deployment & Model Topology</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Click a topology to inspect how privacy, credentials, and model APIs behave.
-          </p>
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-6">
+          <h3 className="text-sm font-bold text-slate-900">Deployment options (planned)</h3>
+          <p className="mt-1 text-xs text-slate-700">Pick one to see how data, logins and models are handled.</p>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => setDeployMode('private')}
-              className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
-                deployMode === 'private'
-                  ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
-              }`}
-            >
-              <HardDrive
-                className={`h-4 w-4 ${
-                  deployMode === 'private' ? 'text-teal-700' : 'text-slate-500'
+          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {(
+              [
+                ['private', HardDrive, 'Private', 'Local / private cloud'],
+                ['hosted', Cloud, 'Hosted', 'Managed workspace'],
+                ['skills', Server, 'Your agent', 'Skills only'],
+              ] as const
+            ).map(([key, Icon, label, sub]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setDeployMode(key)}
+                className={`flex min-h-11 items-center gap-2 rounded-xl border p-3 text-left transition sm:flex-col sm:items-start ${
+                  deployMode === key ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600' : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
-              />
-              <span className="mt-2 text-xs font-bold text-slate-900">Isolated Private</span>
-              <span className="mt-0.5 text-[10px] text-slate-500">Local / VPC</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDeployMode('hosted')}
-              className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
-                deployMode === 'hosted'
-                  ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
-              }`}
-            >
-              <Cloud
-                className={`h-4 w-4 ${
-                  deployMode === 'hosted' ? 'text-teal-700' : 'text-slate-500'
-                }`}
-              />
-              <span className="mt-2 text-xs font-bold text-slate-900">Hosted Vault</span>
-              <span className="mt-0.5 text-[10px] text-slate-500">Managed Cloud</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDeployMode('skills')}
-              className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
-                deployMode === 'skills'
-                  ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
-              }`}
-            >
-              <Server
-                className={`h-4 w-4 ${
-                  deployMode === 'skills' ? 'text-teal-700' : 'text-slate-500'
-                }`}
-              />
-              <span className="mt-2 text-xs font-bold text-slate-900">Agent Skills</span>
-              <span className="mt-0.5 text-[10px] text-slate-500">BYO Agent</span>
-            </button>
+              >
+                <Icon className={`h-4 w-4 ${deployMode === key ? 'text-teal-700' : 'text-slate-600'}`} />
+                <span className="text-xs font-bold text-slate-900">{label}</span>
+                <span className="text-[11px] text-slate-600">{sub}</span>
+              </button>
+            ))}
           </div>
 
           <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h4 className="text-sm font-bold text-slate-900">{activeDeploy.title}</h4>
-              <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
-                {activeDeploy.badge}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-slate-600">{activeDeploy.subtitle}</p>
-
+            <h4 className="text-sm font-bold text-slate-900">{activeDeploy.title}</h4>
+            <p className="mt-1 text-xs text-slate-700">{activeDeploy.subtitle}</p>
             <dl className="mt-4 space-y-2.5 text-xs">
-              <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                <dt className="font-semibold text-slate-500">Data Boundary</dt>
-                <dd className="mt-0.5 text-slate-800">{activeDeploy.egress}</dd>
-              </div>
-              <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                <dt className="font-semibold text-slate-500">Bank & Broker Access</dt>
-                <dd className="mt-0.5 text-slate-800">{activeDeploy.credentials}</dd>
-              </div>
-              <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                <dt className="font-semibold text-slate-500">Model Freedom</dt>
-                <dd className="mt-0.5 text-slate-800">{activeDeploy.models}</dd>
-              </div>
-              <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                <dt className="font-semibold text-slate-500">Write Governance</dt>
-                <dd className="mt-0.5 text-slate-800">{activeDeploy.writes}</dd>
-              </div>
+              {(
+                [
+                  ['Data boundary', activeDeploy.egress],
+                  ['Bank and broker access', activeDeploy.credentials],
+                  ['Models', activeDeploy.models],
+                  ['Changes', activeDeploy.writes],
+                ] as const
+              ).map(([dt, dd]) => (
+                <div key={dt} className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
+                  <dt className="font-semibold text-slate-700">{dt}</dt>
+                  <dd className="mt-0.5 text-slate-900">{dd}</dd>
+                </div>
+              ))}
             </dl>
           </div>
         </div>
 
-        {/* Inspectable Open-Source Artifacts */}
-        <div className="min-w-0 lg:col-span-6 flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                <FileCode2 className="h-4 w-4 text-teal-700" />
-                Inspect Open Artifacts
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Plain-text, auditable files power every alert and recommendation.
-              </p>
-            </div>
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+        <div className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-6">
+          <div className="flex flex-col gap-2">
+            <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+              <FileCode2 className="h-4 w-4 text-teal-700" />
+              Read the sample files
+            </h3>
+            <p className="text-xs text-slate-700">The rule and skill files below are the real files in the repository.</p>
+            <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {(
                 [
-                  ['ledger', 'mifo Diff'],
-                  ['rules', 'Tax Rule'],
-                  ['skill', 'Agent Skill'],
+                  ['rule', 'Tax rule'],
+                  ['etf', 'etf-xray'],
+                  ['tlh', 'tlh-guard'],
+                  ['ledger', 'Ledger (illustrative)'],
                 ] as const
               ).map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setArtifactTab(key)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                    artifactTab === key
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
+                  onClick={() => setFileTab(key)}
+                  className={`min-h-9 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    fileTab === key ? 'bg-slate-900 text-white' : 'text-slate-700 hover:text-slate-900'
                   }`}
                 >
                   {label}
@@ -363,17 +287,22 @@ export const ArchitecturePanel: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-4 flex-1 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-100">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3.5 py-2">
-              <span className="font-mono-code text-[11px] text-slate-300">
-                {activeSnippet.filename}
-              </span>
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono-code text-[10px] uppercase text-teal-300">
-                read-only preview
-              </span>
+          <div className="mt-4 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3.5 py-2">
+              <span className="min-w-0 break-all font-mono-code text-[11px] text-slate-200">{active.path}</span>
+              {fileTab !== 'ledger' && (
+                <a
+                  href={sourceUrl(active.path)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-teal-200 hover:bg-slate-700"
+                >
+                  View on GitHub <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
-            <pre className="font-mono-code overflow-x-auto p-4 text-[11.5px] leading-relaxed text-slate-200">
-              <code>{activeSnippet.content}</code>
+            <pre className="font-mono-code max-h-96 overflow-auto p-4 text-[11.5px] leading-relaxed text-slate-100">
+              <code>{active.content}</code>
             </pre>
           </div>
         </div>
