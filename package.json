@@ -12,9 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@remotion/player": "4.0.550",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.550"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

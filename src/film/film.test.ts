@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { F } from './figures';
+import { SCENES } from './script';
+import { FPS, TIMELINES } from './timeline';
+
+describe('film figures match the script doc', () => {
+  it('401(k)', () => {
+    expect(F.matchLeftBehind).toBe('$3,550');
+    expect(F.costPerPaycheckAt6).toBe('$98');
+    expect(F.costPerPaycheckAt10).toBe('$254');
+    expect([F.cashMonthsBase, F.cashMonthsAt6, F.cashMonthsAt10]).toEqual(['6.0', '5.8', '5.4']);
+    expect([F.matchPerPaycheckBefore, F.matchPerPaycheckAfter]).toEqual(['$191.15', '$327.69']);
+  });
+
+  it('dependent care and safe harbor', () => {
+    expect([F.dcfsaOldLimit, F.dcfsaLimit, F.credit2026]).toEqual(['$5,000', '$7,500', '$1,200']);
+    expect([F.fsaIncomeTax, F.fsaPayrollTax, F.fsaTotal, F.fsaGainOverCredit]).toEqual(['$2,102', '$566', '$2,668', '$1,468']);
+    expect([F.safeHarborRequired, F.withholdingProjected, F.withholdingGap]).toEqual(['$59,400', '$56,160', '$3,240']);
+  });
+
+  it('harvest and concentration', () => {
+    expect([F.tlhLoss, F.tlhBenefit2026, F.tlhCarryforward]).toEqual(['$4,847', '$852', '$1,847']);
+    expect([F.nvdaNow, F.nvdaPhase1, F.nvdaPhase2, F.aaplPhase1]).toEqual(['11.3%', '9.5%', '5.0%', '7.6%']);
+    expect([F.techDropAfterPhase1, F.techDropAfterPhase2, F.techDropDifference]).toEqual(['−$48,300', '−$40,300', '$8,000']);
+    expect([F.phase2Tax, F.phase2TaxRounded, F.riseToRevisit]).toEqual(['$4,628', '$4,600', '30%']);
+  });
+});
+
+describe('film timeline', () => {
+  it('the short cut runs about a minute', () => {
+    const seconds = TIMELINES.short.total / FPS;
+    expect(seconds).toBeGreaterThan(55);
+    expect(seconds).toBeLessThan(70);
+  });
+
+  it('the full film keeps every scene in order', () => {
+    const numbers = [...new Set(TIMELINES.full.shots.map((s) => s.scene.number))];
+    expect(numbers).toEqual(SCENES.map((s) => s.number));
+  });
+
+  it('the short cut keeps the overnight run, the self-catch, the decision and January', () => {
+    const ids = TIMELINES.short.shots.flatMap((s) => s.beats.map((b) => b.beat.id));
+    expect(ids).toEqual(expect.arrayContaining(['s1-log', 's4-log', 's5-memory', 's7-log', 'end']));
+    const conflict = TIMELINES.short.shots
+      .flatMap((s) => s.beats)
+      .find((b) => b.beat.id === 's4-log');
+    expect(conflict?.beat.kind === 'log' && conflict.beat.lines.some((l) => l.tone === 'conflict')).toBe(true);
+  });
+
+  it('never overclaims or names a real assistant product', () => {
+    const text = JSON.stringify(SCENES);
+    for (const banned of ['zero risk', 'guaranteed', 'immutable', 'verified', 'ChatGPT', 'Gemini', 'Copilot', 'Siri', 'Alexa']) {
+      expect(text).not.toContain(banned);
+    }
+  });
+});

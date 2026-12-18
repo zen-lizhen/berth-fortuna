@@ -116,9 +116,23 @@ const Disclaimer: React.FC<{ compact?: boolean }> = ({ compact }) => (
   </p>
 );
 
-export function App() {
+export type { ActiveTab };
+
+export const TAB_HASH: Record<ActiveTab, string> = {
+  dashboard: '#/numbers',
+  xray: '#/numbers/look-through',
+  journal: '#/numbers/journal',
+  architecture: '#/architecture',
+};
+
+export function App({ tab = 'dashboard' }: { tab?: ActiveTab }) {
   const [saved] = useState(loadSaved);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  const [activeTab, setActiveTabState] = useState<ActiveTab>(tab);
+  useEffect(() => setActiveTabState(tab), [tab]);
+  const setActiveTab = useCallback((next: ActiveTab) => {
+    setActiveTabState(next);
+    if (window.location.hash !== TAB_HASH[next]) window.location.hash = TAB_HASH[next];
+  }, []);
   const [alertStatuses, setAlertStatuses] = useState<Record<string, AlertStatus>>(saved?.statuses ?? INITIAL_STATUSES);
   const [appliedRate, setAppliedRate] = useState<number>(saved?.appliedRate ?? DEFAULT_RATE);
   const [previewRate, setPreviewRate] = useState<number>(saved?.appliedRate ?? DEFAULT_RATE);
@@ -318,7 +332,7 @@ export function App() {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
-          <a href="#top" onClick={() => setActiveTab('dashboard')} className="flex min-w-0 items-center gap-2.5">
+          <a href="#/" className="flex min-w-0 items-center gap-2.5" aria-label="Groundwork: back to the film">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs">
               <Sprout className="h-5 w-5" />
             </div>
@@ -357,6 +371,13 @@ export function App() {
           </nav>
 
           <div className="order-2 flex items-center gap-2 lg:order-3">
+            <a
+              href="#/"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white transition hover:bg-teal-800"
+            >
+              <Play className="h-4 w-4 fill-white" />
+              <span>Film</span>
+            </a>
             <button
               type="button"
               onClick={() => setBriefOpen(true)}
@@ -401,7 +422,7 @@ export function App() {
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
                   >
                     <Play className="h-4 w-4" />
-                    Start the 60-second tour
+                    Start the guided tour
                   </button>
                   <span className="text-xs text-slate-700">4 alerts, ordered by deadline, then the brief.</span>
                 </div>
