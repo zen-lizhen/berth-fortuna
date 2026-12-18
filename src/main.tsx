@@ -32,7 +32,7 @@ function Router() {
     window.scrollTo(0, 0);
   }, [onFilm]);
   useEffect(() => {
-    document.title = onFilm ? 'Groundwork · a household finance agent, in a 1-minute film' : 'Groundwork · the numbers and architecture';
+    document.title = onFilm ? 'Groundwork · a household finance agent, in a short film' : 'Groundwork · the numbers and architecture';
   }, [onFilm]);
   if (onFilm) return <FilmPage />;
   return (

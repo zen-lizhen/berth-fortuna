@@ -1,17 +1,28 @@
 /**
  * Voices.
  *
- * For now every line is spoken by the viewer's own browser (Web Speech API),
- * so no voice audio is shipped. To replace a voice later, put recorded files in
- * public/voices/ and list them below by script line id (see script.ts), e.g.
- *   's5-a2': '/voices/s5-a2.mp3'
- * A listed line plays its file inside the film and is no longer synthesized.
+ * Lines are recorded voices (Gemini text-to-speech via Cadence), listed in
+ * voiceClips.ts by script line id; the timeline gives each line as long as its
+ * clip runs. scripts/split-voices.py makes the clips from the takes in
+ * scripts/voices/takes.json. A line with no clip falls back to the viewer's
+ * own browser voice (Web Speech API), timed from its word count.
  */
-import type { Speaker } from './script';
+import type { Cut, Speaker } from './script';
+import { VOICE_CLIPS, type VoiceClip } from './voiceClips';
 
-export const RECORDED_VOICES: Record<string, string> = {};
+export interface PlayableClip extends VoiceClip {
+  src: string;
+}
 
-export const recordedVoice = (lineId: string): string | undefined => RECORDED_VOICES[lineId];
+/**
+ * The clip for a line in a cut. The 1-minute cut's reworded lines have their
+ * own recordings, under "<id>@short"; a reworded line never plays the full
+ * film's wording.
+ */
+export function voiceClip(lineId: string, cut: Cut, reworded: boolean): PlayableClip | undefined {
+  const clip = VOICE_CLIPS[cut === 'short' && reworded ? `${lineId}@short` : lineId];
+  return clip && { ...clip, src: `${import.meta.env.BASE_URL}voices/${clip.file}` };
+}
 
 /** Preferred browser voices per speaker, best first. The first one installed wins. */
 export const VOICE_PREFERENCES: Record<Speaker, { names: string[]; pitch: number; rate: number }> = {

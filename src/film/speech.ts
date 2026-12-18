@@ -6,7 +6,7 @@
 import type { PlayerRef } from '@remotion/player';
 import type { Speaker } from './script';
 import type { VoicedLine } from './timeline';
-import { VOICE_PREFERENCES, forTheEar, recordedVoice } from './voices';
+import { VOICE_PREFERENCES, forTheEar } from './voices';
 
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 
@@ -45,7 +45,7 @@ export function attachSpeech(player: PlayerRef, lines: VoicedLine[]): () => void
   let muted = player.isMuted();
 
   const speak = (line: VoicedLine) => {
-    if (recordedVoice(line.id)) return;
+    if (line.clip) return;
     synth.cancel();
     const pref = VOICE_PREFERENCES[line.speaker];
     // One utterance per sentence: some engines stop long utterances part-way.
