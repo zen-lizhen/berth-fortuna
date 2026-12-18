@@ -25,3 +25,15 @@ npm run dev
 npm run build
 npm run preview
 ```
+
+## Deployment
+
+- **Do not enable Vercel GitHub auto-deployment.**
+- Trigger production deployments explicitly via the Vercel CLI after every PR merge:
+
+```bash
+vercel --prod
+```
+
+Live demo: https://preadvisor-demo.vercel.app
+
