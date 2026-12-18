@@ -67,7 +67,7 @@ npm run preview
 vercel --prod
 ```
 
-Live demo: https://groundwork-demo.vercel.app
+Live demo: https://groundwork-demo-henna.vercel.app
 
 ## License
 
