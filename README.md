@@ -62,6 +62,28 @@ node scripts/render-video.mjs --composition FortunaFull --out ~/Downloads/berth-
 node scripts/render-video.mjs --still 3300 --out frame.png      # one frame, for checking
 ```
 
+### Pitch video and deck slides
+
+`src/pitch/` holds the 6-minute pitch video and two slides of the pitch deck, drawn in the deck's style (Lora and
+Inter, its cream and forest colours):
+
+- **Pitch** (`Pitch.tsx`): four minutes of animated narration scenes around the 2-minute demo, captions bottom left,
+  the presenter's camera bottom right. Scenes and captions follow the presenter's recording: `recording.ts` holds
+  where each sentence starts in each recorded clip (measured from the audio with the aligner in
+  `scripts/split-voices.py`) and which long pauses are shortened; `narration.ts` lays the clips out and plays them
+  just fast enough (about 5%, voice pitch kept) for the whole video to fit 6:00.
+- **DeckDemoSlide** and **DeckArchitecture** (`DeckSlides.tsx`): slides 4 and 10 as 2560×1440 pictures. The
+  architecture diagram (`Architecture.tsx`) is the same drawing the video animates.
+
+```bash
+node scripts/render-video.mjs --composition Pitch --face-dir ~/path/to/clips --out ~/Downloads/berth-fortuna-pitch.mp4
+node scripts/render-video.mjs --composition Pitch --stills 900,6000 --out /tmp/stills   # frames for checking
+node scripts/render-video.mjs --composition DeckArchitecture --still 0 --out slide-10.png
+```
+
+The presenter's clips are not in this repository: `--face-dir` copies them into that render's own bundle only. Without
+it the camera corner shows a placeholder.
+
 ## Local development
 
 ```bash
