@@ -7,10 +7,11 @@ import { CompassMark, FortunaLockup } from '../brand/Marks';
 const GOLD = '#d4ae68';
 const SOFT = '#c9c2ad';
 
-export const Card: React.FC<{ variant: 'disclaimer' | 'rules' | 'end'; age: number; orientation: Orientation }> = ({
+export const Card: React.FC<{ variant: 'disclaimer' | 'rules' | 'end'; age: number; orientation: Orientation; standalone?: boolean }> = ({
   variant,
   age,
   orientation,
+  standalone,
 }) => {
   const portrait = orientation === 'portrait';
   const shown = ease(ramp(age, 0, 14));
@@ -59,16 +60,19 @@ export const Card: React.FC<{ variant: 'disclaimer' | 'rules' | 'end'; age: numb
     );
   }
 
-  // The end card sits high, leaving room below for the page's "Watch the full film" button.
+  // On the site the end card sits high, leaving room for the page's "Watch the full film" button;
+  // in a rendered video it is centred.
   return (
-    <div style={{ ...wrap, justifyContent: 'flex-start', paddingTop: portrait ? '30%' : '15%' }}>
+    <div style={standalone ? wrap : { ...wrap, justifyContent: 'flex-start', paddingTop: portrait ? '30%' : '15%' }}>
       <div style={{ opacity: shown, transform: `scale(${0.96 + 0.04 * shown})` }}>
         <FortunaLockup size={portrait ? 190 : 170} tone="dark" stacked />
         <div style={{ fontSize: portrait ? 44 : 46, marginTop: 34, color: '#ece6d8' }}>Fortuna does the groundwork. You make the call.</div>
         <div style={{ fontSize: portrait ? 28 : 26, marginTop: 44, color: SOFT, opacity: ramp(age, 20, 15) }}>
           A specialist agent for household money · fictional family, made-up records
         </div>
-        <div style={{ fontSize: portrait ? 28 : 26, marginTop: 10, color: GOLD, opacity: ramp(age, 26, 15) }}>github.com/zen-lizhen/berth-fortuna</div>
+        <div style={{ fontSize: portrait ? 28 : 26, marginTop: 10, color: GOLD, opacity: ramp(age, 26, 15) }}>
+          berth-fortuna.vercel.app · github.com/zen-lizhen/berth-fortuna
+        </div>
       </div>
     </div>
   );

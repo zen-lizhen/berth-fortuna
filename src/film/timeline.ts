@@ -3,7 +3,7 @@
  * as its recorded voice clip plus a breath; a line with no clip is timed from
  * its word count. Everything else is timed so it can be read.
  */
-import { SCENES } from './script';
+import { AS_SHORT, CUTS, SCENES } from './script';
 import type { Beat, Cut, LogLine, Scene, Shot, Speaker } from './script';
 import { voiceClip, type PlayableClip } from './voices';
 
@@ -24,7 +24,7 @@ export type PlayedBeat =
   | { kind: 'note'; id: string; text: string }
   | { kind: 'log'; id: string; lines: LogLine[] }
   | { kind: 'memory'; id: string; heading: string; lines: string[] }
-  | { kind: 'doc'; id: string; variant: 'trades' | 'brief'; heading: string; lines: string[] }
+  | { kind: 'doc'; id: string; variant: 'trades' | 'brief' | 'email'; heading: string; lines: string[] }
   | { kind: 'card'; id: string; variant: 'disclaimer' | 'rules' | 'end'; seconds: number };
 
 export interface TimedBeat {
@@ -63,13 +63,34 @@ export interface Timeline {
 }
 
 const words = (s: string) => s.trim().split(/\s+/).length;
-const pick = <T>(items: T[], keep: number[] | undefined, cut: Cut) =>
-  cut === 'short' && keep ? keep.map((i) => items[i]) : items;
+
+/**
+ * How a beat plays in a cut: whether it plays at all, which cut's words it
+ * uses (the demo cut can borrow the 1-minute cut's), and any new wording. A
+ * reworded line has its own recording, under "<id>@<cut>".
+ */
+function wording(beat: Beat, cut: Cut): { from: Cut; text?: string; clipKey: string } | null {
+  if (cut === 'full') return { from: 'full', clipKey: beat.id };
+  let from: Cut = cut;
+  let flag = cut === 'short' ? beat.short : beat.demo;
+  if (flag === AS_SHORT) {
+    from = 'short';
+    flag = beat.short;
+  }
+  if (!flag) return null;
+  return typeof flag === 'string' ? { from, text: flag, clipKey: `${beat.id}@${from}` } : { from, clipKey: beat.id };
+}
+
+const pick = <T>(items: T[], beat: { shortLines?: number[]; demoLines?: number[] }, from: Cut) => {
+  const keep = from === 'short' ? beat.shortLines : from === 'demo' ? beat.demoLines : undefined;
+  return keep ? keep.map((i) => items[i]) : items;
+};
 
 function play(beat: Beat, cut: Cut): PlayedBeat | null {
-  if (cut === 'short' && !beat.short) return null;
-  const override = cut === 'short' && typeof beat.short === 'string' ? beat.short : undefined;
-  const clip = voiceClip(beat.id, cut, override !== undefined);
+  const w = wording(beat, cut);
+  if (!w) return null;
+  const override = w.text;
+  const clip = voiceClip(w.clipKey);
   switch (beat.kind) {
     case 'chat':
       return { kind: 'chat', id: beat.id, speaker: beat.speaker, text: override ?? beat.text, clip };
@@ -78,9 +99,9 @@ function play(beat: Beat, cut: Cut): PlayedBeat | null {
     case 'note':
       return { kind: 'note', id: beat.id, text: override ?? beat.text };
     case 'log':
-      return { kind: 'log', id: beat.id, lines: pick(beat.lines, beat.shortLines, cut) };
+      return { kind: 'log', id: beat.id, lines: pick(beat.lines, beat, w.from) };
     case 'memory':
-      return { kind: 'memory', id: beat.id, heading: beat.heading, lines: pick(beat.lines, beat.shortLines, cut) };
+      return { kind: 'memory', id: beat.id, heading: beat.heading, lines: pick(beat.lines, beat, w.from) };
     case 'doc':
       return { kind: 'doc', id: beat.id, variant: beat.variant, heading: beat.heading, lines: beat.lines };
     case 'card':
@@ -106,7 +127,8 @@ export function beatSeconds(beat: PlayedBeat, layout: Shot['layout']): number {
     case 'memory':
       return 0.6 + beat.lines.length * (MEMORY_LINE_FRAMES / FPS) + 3.2;
     case 'doc':
-      return 0.6 + beat.lines.length * 0.4 + 3.6;
+      // An email draft holds a little longer, for Maya to press Send.
+      return 0.6 + beat.lines.length * 0.4 + (beat.variant === 'email' ? 4 : 3.6);
     case 'card':
       return beat.seconds;
   }
@@ -146,7 +168,7 @@ export function buildTimeline(cut: Cut): Timeline {
   return { cut, shots, total: at, voiced };
 }
 
-export const TIMELINES: Record<Cut, Timeline> = {
-  short: buildTimeline('short'),
-  full: buildTimeline('full'),
-};
+export const TIMELINES = Object.fromEntries(CUTS.map((cut) => [cut, buildTimeline(cut)])) as Record<Cut, Timeline>;
+
+/** When an email draft's Send button is pressed, in frames before the beat ends. */
+export const SEND_PRESS_BEFORE_END = Math.round(2.2 * FPS);

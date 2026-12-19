@@ -43,6 +43,25 @@ everything.
 
 The ledger layer (mifo) is local-first; its open-source release is planned and not part of this repository.
 
+## The film
+
+The landing page plays a cartoon film of the Patels working with Fortuna, drawn in code with Remotion and voiced with
+recorded Gemini text-to-speech takes (`scripts/voices/takes.json`, cut into clips by `scripts/split-voices.py`).
+
+| Cut | Link | Length |
+| --- | --- | --- |
+| Full film | `/` | about 7 min |
+| 2-minute demo (for the submission deck) | `/?cut=2min` | 1:59 |
+| 1-minute cut | `/?cut=short` | about 1:15 |
+
+Render a cut to an MP4 (1920×1080, H.264 + AAC) with the Google Chrome already installed; Remotion downloads no browser:
+
+```bash
+node scripts/render-video.mjs                                   # 2-minute demo → ~/Downloads/berth-fortuna-demo-2min.mp4
+node scripts/render-video.mjs --composition FortunaFull --out ~/Downloads/berth-fortuna-full.mp4
+node scripts/render-video.mjs --still 3300 --out frame.png      # one frame, for checking
+```
+
 ## Local development
 
 ```bash

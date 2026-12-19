@@ -3,12 +3,19 @@
  * card lives. Scenes read this file; figures come from figures.ts.
  *
  * Each beat plays in the full film. A beat with `short` also plays in the
- * 1-minute cut (`short: true` keeps the same words; a string replaces them).
- * Log and card beats with `shortLines` keep only those lines in the cut.
+ * 1-minute cut, and one with `demo` in the 2-minute demo cut: `true` keeps the
+ * same words, a string replaces them, and `demo: AS_SHORT` borrows the 1-minute
+ * cut's words (and recording). Log and card beats with `shortLines` or
+ * `demoLines` keep only those lines in that cut.
  */
 import { F } from './figures';
 
-export type Cut = 'short' | 'full';
+/** full: the whole film. short: the 1-minute cut. demo: the 2-minute cut for the submission video. */
+export type Cut = 'short' | 'full' | 'demo';
+export const CUTS: Cut[] = ['full', 'short', 'demo'];
+
+/** `demo: AS_SHORT` plays a beat in the demo cut exactly as in the 1-minute cut. */
+export const AS_SHORT = 'as-short' as const;
 export type Speaker = 'maya' | 'devon' | 'fortuna';
 export type Person = 'maya' | 'devon' | 'anika' | 'rohan';
 export type Backdrop = 'house-dawn' | 'house-snow' | 'kitchen' | 'living' | 'dining';
@@ -27,15 +34,16 @@ export interface LogLine {
 interface BeatBase {
   id: string;
   short?: true | string;
+  demo?: true | string | typeof AS_SHORT;
 }
 
 export type Beat =
   | (BeatBase & { kind: 'chat'; speaker: Speaker; text: string })
   | (BeatBase & { kind: 'say'; speaker: 'maya' | 'devon'; text: string; offscreen?: boolean })
   | (BeatBase & { kind: 'note'; text: string })
-  | (BeatBase & { kind: 'log'; lines: LogLine[]; shortLines?: number[] })
-  | (BeatBase & { kind: 'memory'; heading: string; lines: string[]; shortLines?: number[] })
-  | (BeatBase & { kind: 'doc'; variant: 'trades' | 'brief'; heading: string; lines: string[] })
+  | (BeatBase & { kind: 'log'; lines: LogLine[]; shortLines?: number[]; demoLines?: number[] })
+  | (BeatBase & { kind: 'memory'; heading: string; lines: string[]; shortLines?: number[]; demoLines?: number[] })
+  | (BeatBase & { kind: 'doc'; variant: 'trades' | 'brief' | 'email'; heading: string; lines: string[] })
   | (BeatBase & { kind: 'card'; variant: 'disclaimer' | 'rules' | 'end'; seconds: number });
 
 export interface CastMember {
@@ -81,7 +89,7 @@ export const SCENES: Scene[] = [
       {
         id: 'open',
         layout: 'card',
-        beats: [{ id: 'disclaimer', kind: 'card', variant: 'disclaimer', seconds: 3.5, short: true }],
+        beats: [{ id: 'disclaimer', kind: 'card', variant: 'disclaimer', seconds: 3.5, short: true, demo: true }],
       },
     ],
   },
@@ -102,6 +110,7 @@ export const SCENES: Scene[] = [
             id: 's1-log',
             kind: 'log',
             short: true,
+            demo: AS_SHORT,
             shortLines: [0, 2, 4, 7],
             lines: [
               { t: '05:58', verb: 'start', text: 'weekly run · Patel household' },
@@ -247,10 +256,17 @@ export const SCENES: Scene[] = [
             speaker: 'fortuna',
             text: "Not easily. Devon's 2027 enrollment closed in November. Some events allow a mid-year change, like a new care provider; otherwise it waits for next fall. I've put it on the list for your CPA.",
           },
-          { id: 's3-q4', kind: 'chat', speaker: 'maya', text: `And the ${F.withholdingGap} by January 15?` },
+          {
+            id: 's3-q4',
+            kind: 'chat',
+            speaker: 'maya',
+            text: `And the ${F.withholdingGap} by January 15?`,
+          },
           {
             id: 's3-log2',
             kind: 'log',
+            demo: true,
+            demoLines: [0, 1],
             lines: [
               { t: '20:48', verb: 'rule', text: `IRS Form 1040-ES: prior-year AGI over $150,000 → safe harbor is ${F.safeHarborPct} of last year's tax`, emphasis: true },
               { t: '20:48', verb: 'compute', text: `${F.safeHarborPct} of ${F.priorYearTax} = ${F.safeHarborRequired} · withholding on track for ${F.withholdingProjected} (${F.withholdingPct})` },
@@ -261,10 +277,11 @@ export const SCENES: Scene[] = [
             id: 's3-a4',
             kind: 'chat',
             speaker: 'fortuna',
+            demo: `About the January 15 deadline: because you earned over $150,000 last year, you need ${F.safeHarborPct} of last year's tax withheld to avoid a penalty. You're at ${F.withholdingPct}. The cleanest fix is ${F.withholdingGap} of extra withholding on Devon's Dec 24 paycheck.`,
             text: `Because you earned over $150,000 last year, avoiding the underpayment penalty takes ${F.safeHarborPct} of last year's tax, not 100%. You're on track for ${F.withholdingPct}. The cleanest fix is ${F.withholdingGap} of extra withholding on Devon's Dec 24 paycheck: the IRS treats withholding as paid evenly all year. An estimated payment by January 15 also works, but may leave a small penalty for the earlier quarters.`,
           },
-          { id: 's3-maya', kind: 'say', speaker: 'maya', text: 'Devon, can you change your withholding tonight?' },
-          { id: 's3-devon', kind: 'say', speaker: 'devon', text: 'On it.', offscreen: true },
+          { id: 's3-maya', kind: 'say', speaker: 'maya', text: 'Devon, can you change your withholding tonight?', demo: true },
+          { id: 's3-devon', kind: 'say', speaker: 'devon', text: 'On it.', offscreen: true, demo: true },
           { id: 's3-a5', kind: 'chat', speaker: 'fortuna', text: "I'll check his Dec 24 paystub." },
         ],
       },
@@ -288,12 +305,14 @@ export const SCENES: Scene[] = [
             kind: 'chat',
             speaker: 'maya',
             short: 'Draft the trades for the harvest and the rebalance.',
+            demo: AS_SHORT,
             text: "OK. The harvest, and the rebalance you suggested in November. Draft the trades and I'll place them in the morning.",
           },
           {
             id: 's4-log',
             kind: 'log',
             short: true,
+            demo: AS_SHORT,
             shortLines: [1, 2, 3, 4],
             lines: [
               { t: '21:10', verb: 'draft', text: `harvest: sell ${F.tlhShares} VXUS in joint taxable, loss ${F.tlhLoss}` },
@@ -315,6 +334,7 @@ export const SCENES: Scene[] = [
             id: 's4-a1',
             kind: 'chat',
             speaker: 'fortuna',
+            demo: AS_SHORT,
             short: `My first draft had a mistake. Buying VXUS in your Roth IRA would have cancelled the ${F.tlhLoss} loss for good. I've switched it to IXUS.`,
             text: `Before you place these: my first draft had a mistake. The rebalance bought VXUS in your Roth IRA, and that would have cancelled the ${F.tlhLoss} loss for good. I've switched it to IXUS, a similar fund on a different index. Also, turn off dividend reinvestment for VXUS in Devon's IRA before December 28.`,
           },
@@ -366,12 +386,14 @@ export const SCENES: Scene[] = [
             kind: 'chat',
             speaker: 'devon',
             short: "We're not selling the NVIDIA shares.",
+            demo: AS_SHORT,
             text: "About phase 2. We're not selling the NVIDIA shares.",
           },
           {
             id: 's5-log',
             kind: 'log',
             short: true,
+            demo: AS_SHORT,
             shortLines: [0, 2],
             lines: [
               { t: '07:31', verb: 'read', text: `memory: limit of ${F.capPct} per company (set Nov 3)` },
@@ -385,18 +407,20 @@ export const SCENES: Scene[] = [
             kind: 'chat',
             speaker: 'fortuna',
             short: 'OK. Can I ask why?',
+            demo: AS_SHORT,
             text: 'OK. Can I ask why? It changes what I do next.',
           },
-          { id: 's5-q2', kind: 'chat', speaker: 'devon', text: "They're from my first job. I believe in the company.", short: true },
+          { id: 's5-q2', kind: 'chat', speaker: 'devon', text: "They're from my first job. I believe in the company.", short: true, demo: true },
           { id: 's5-q3', kind: 'chat', speaker: 'maya', text: `And I don't want a ${F.phase2TaxRounded} tax bill this year.` },
           {
             id: 's5-a2',
             kind: 'chat',
             speaker: 'fortuna',
+            demo: AS_SHORT,
             short: `Then you're accepting NVIDIA at ${F.nvdaPhase1}, over your ${F.capPct} limit: about ${F.techDropDifference} more lost in a 30% tech drop. An exception, or should I raise your limit?`,
             text: `Then here's what you're accepting. NVIDIA stays at ${F.nvdaPhase1} and Apple at ${F.aaplPhase1}, both over your ${F.capPct} limit. In a 30% tech drop you'd lose about ${F.techDropDifference} more. In return, no tax bill this year. Is this an exception, or should I raise your limit?`,
           },
-          { id: 's5-q4', kind: 'chat', speaker: 'maya', text: 'Exception. Keep the limit.', short: true },
+          { id: 's5-q4', kind: 'chat', speaker: 'maya', text: 'Exception. Keep the limit.', short: true, demo: true },
           {
             id: 's5-a3',
             kind: 'chat',
@@ -408,6 +432,7 @@ export const SCENES: Scene[] = [
             id: 's5-memory',
             kind: 'memory',
             short: true,
+            demo: AS_SHORT,
             shortLines: [0, 1, 2, 5, 6],
             heading: 'DECISION · Dec 18, 2026 · Maya and Devon',
             lines: [
@@ -442,7 +467,12 @@ export const SCENES: Scene[] = [
           {
             id: 's6-log',
             kind: 'log',
-            lines: [{ t: '08:00', verb: 'write', text: 'brief for Priya Shah, CPA: decisions, open questions, sources' }],
+            demo: true,
+            demoLines: [1],
+            lines: [
+              { t: '08:00', verb: 'write', text: 'brief for Priya Shah, CPA: decisions, open questions, sources' },
+              { t: '08:01', verb: 'draft', text: 'email to Priya, brief attached · left for Maya to send' },
+            ],
           },
           {
             id: 's6-brief',
@@ -463,8 +493,28 @@ export const SCENES: Scene[] = [
               'Not tax, legal or investment advice. Every figure needs your review.',
             ],
           },
-          { id: 's6-a1', kind: 'chat', speaker: 'fortuna', text: "Here it is. You send it; I don't email anyone." },
-          { id: 's6-note', kind: 'note', text: 'Maya emails it to Priya herself.' },
+          {
+            id: 's6-a1',
+            kind: 'chat',
+            speaker: 'fortuna',
+            demo: true,
+            text: "Here's a draft email to Priya, with the brief attached. Send it when you're ready; I don't send anything myself.",
+          },
+          {
+            id: 's6-email',
+            kind: 'doc',
+            variant: 'email',
+            demo: true,
+            heading: 'DRAFT EMAIL · for Maya to review and send',
+            lines: [
+              'To: Priya Shah, CPA',
+              'Subject: Patel household: December decisions and 3 questions',
+              `Attached: Household brief · Dec 18, 2026`,
+              'Hi Priya,',
+              "Our brief for this week is attached: four decisions, and three questions we'd like you to confirm before year-end.",
+              'Thanks, Maya',
+            ],
+          },
         ],
       },
     ],
@@ -521,6 +571,6 @@ export const SCENES: Scene[] = [
   {
     number: 8,
     title: 'End',
-    shots: [{ id: 'end', layout: 'card', beats: [{ id: 'end', kind: 'card', variant: 'end', seconds: 4.5, short: true }] }],
+    shots: [{ id: 'end', layout: 'card', beats: [{ id: 'end', kind: 'card', variant: 'end', seconds: 4.5, short: true, demo: true }] }],
   },
 ];

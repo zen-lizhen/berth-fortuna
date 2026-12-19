@@ -1,7 +1,7 @@
 /**
  * The website's first screen: the full film, loaded and ready to play. The
- * 1-minute cut is kept at a hidden link, ?cut=short, and offers the full film
- * when it ends. The numbers and the architecture are separate entries under
+ * 1-minute cut (?cut=short) and the 2-minute demo cut (?cut=2min) are kept at
+ * hidden links, and offer the full film when they end. The numbers and the architecture are separate entries under
  * the player.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -17,8 +17,13 @@ import { REPO_URL } from '../lib/model';
 
 const minutes = (cut: Cut) => Math.max(1, Math.round(TIMELINES[cut].total / FPS / 60));
 
-/** The full film, unless the link asks for the 1-minute cut. */
-const chooseCut = (): Cut => (new URLSearchParams(window.location.search).get('cut') === 'short' ? 'short' : 'full');
+/** The full film, unless the link asks for a shorter cut. */
+function chooseCut(): Cut {
+  const asked = new URLSearchParams(window.location.search).get('cut');
+  if (asked === 'short') return 'short';
+  if (asked === '2min' || asked === 'demo') return 'demo';
+  return 'full';
+}
 
 function chooseSkin(): SkinId {
   const asked = new URLSearchParams(window.location.search).get('skin');
@@ -149,7 +154,7 @@ export const FilmPage: React.FC = () => {
           />
           {ended && (
             <div className="pointer-events-none absolute inset-x-0 bottom-[12%] z-10 flex flex-col items-center gap-2 px-4 text-center text-white sm:gap-3">
-              {cut === 'short' ? (
+              {cut !== 'full' ? (
                 <>
                   <button
                     type="button"
@@ -160,10 +165,10 @@ export const FilmPage: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => playCut('short')}
+                    onClick={() => playCut(cut)}
                     className="pointer-events-auto inline-flex min-h-11 items-center gap-2 px-3 text-sm text-sand-300 hover:text-white"
                   >
-                    <RotateCcw className="h-4 w-4" /> Replay the 1-minute cut
+                    <RotateCcw className="h-4 w-4" /> Replay the {minutes(cut)}-minute cut
                   </button>
                 </>
               ) : (

@@ -19,9 +19,11 @@ export interface FilmProps extends Record<string, unknown> {
   cut: Cut;
   skin: SkinId;
   orientation: Orientation;
+  /** Rendered to a video file rather than played on the site. */
+  standalone?: boolean;
 }
 
-export const Film: React.FC<FilmProps> = ({ cut, skin, orientation }) => {
+export const Film: React.FC<FilmProps> = ({ cut, skin, orientation, standalone }) => {
   const frame = useCurrentFrame();
   const timeline = TIMELINES[cut];
   const L = LAYOUTS[orientation];
@@ -32,7 +34,7 @@ export const Film: React.FC<FilmProps> = ({ cut, skin, orientation }) => {
   return (
     <AbsoluteFill style={{ background: '#14261c', fontFamily: FONT }}>
       <AbsoluteFill style={{ opacity: fade }}>
-        {shot.shot.layout === 'card' && <CardShot shot={shot} f={f} orientation={orientation} />}
+        {shot.shot.layout === 'card' && <CardShot shot={shot} f={f} orientation={orientation} standalone={standalone} />}
         {shot.shot.layout === 'exterior' && <ExteriorShot shot={shot} f={f} L={L} orientation={orientation} />}
         {shot.shot.layout === 'split' && <SplitShot shot={shot} f={f} L={L} skin={skin} />}
       </AbsoluteFill>
@@ -68,10 +70,22 @@ function logLines(shot: TimedShot, f: number): ShownLogLine[] {
   return out;
 }
 
-const CardShot: React.FC<{ shot: TimedShot; f: number; orientation: Orientation }> = ({ shot, f, orientation }) => {
+/**
+ * How far the chat moves up while a card covers the bottom of the device, so
+ * its latest messages stay in view; it eases with the card.
+ */
+function overlayLift(overlay: TimedBeat | undefined, f: number, L: FilmLayout): number {
+  if (!overlay) return 0;
+  const covered = L.device.y + L.device.h - L.overlay.y - 96;
+  if (covered <= 0 || L.overlay.x >= L.device.x + L.device.w) return 0;
+  const shown = ease(ramp(f, overlay.start, 12)) * (1 - ramp(f, overlay.start + overlay.dur - 8, 8));
+  return Math.round(covered * shown);
+}
+
+const CardShot: React.FC<{ shot: TimedShot; f: number; orientation: Orientation; standalone?: boolean }> = ({ shot, f, orientation, standalone }) => {
   const b = shot.beats[0];
   if (b.beat.kind !== 'card') return null;
-  return <Card variant={b.beat.variant} age={f - b.start} orientation={orientation} />;
+  return <Card variant={b.beat.variant} age={f - b.start} orientation={orientation} standalone={standalone} />;
 };
 
 const ExteriorShot: React.FC<{ shot: TimedShot; f: number; L: FilmLayout; orientation: Orientation }> = ({ shot, f, L, orientation }) => {
@@ -189,6 +203,7 @@ const SplitShot: React.FC<{ shot: TimedShot; f: number; L: FilmLayout; skin: Ski
         listening={listening}
         frame={f}
         clock={clock}
+        lift={overlayLift(overlay, f, L)}
       />
       <WorkLog box={L.log} font={L.logFont} lines={logLines(shot, f)} title="· work log" frame={f} />
       {overlay && overlay.beat.kind === 'memory' && (
@@ -209,6 +224,7 @@ const SplitShot: React.FC<{ shot: TimedShot; f: number; L: FilmLayout; skin: Ski
           heading={overlay.beat.heading}
           lines={overlay.beat.lines}
           age={f - overlay.start}
+          dur={overlay.dur}
           out={ramp(f, overlay.start + overlay.dur - 8, 8)}
         />
       )}

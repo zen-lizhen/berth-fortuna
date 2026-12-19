@@ -7,7 +7,8 @@
  * scripts/voices/takes.json. A line with no clip falls back to the viewer's
  * own browser voice (Web Speech API), timed from its word count.
  */
-import type { Cut, Speaker } from './script';
+import { staticFile } from 'remotion';
+import type { Speaker } from './script';
 import { VOICE_CLIPS, type VoiceClip } from './voiceClips';
 
 export interface PlayableClip extends VoiceClip {
@@ -15,13 +16,14 @@ export interface PlayableClip extends VoiceClip {
 }
 
 /**
- * The clip for a line in a cut. The 1-minute cut's reworded lines have their
- * own recordings, under "<id>@short"; a reworded line never plays the full
- * film's wording.
+ * The recorded clip under a key: a line's id, or "<id>@<cut>" for a cut's
+ * reworded line, so a reworded line never plays the full film's wording.
+ * staticFile() resolves the public folder both in the web player and when the
+ * film is rendered to video.
  */
-export function voiceClip(lineId: string, cut: Cut, reworded: boolean): PlayableClip | undefined {
-  const clip = VOICE_CLIPS[cut === 'short' && reworded ? `${lineId}@short` : lineId];
-  return clip && { ...clip, src: `${import.meta.env.BASE_URL}voices/${clip.file}` };
+export function voiceClip(key: string): PlayableClip | undefined {
+  const clip = VOICE_CLIPS[key];
+  return clip && { ...clip, src: staticFile(`voices/${clip.file}`) };
 }
 
 /** Preferred browser voices per speaker, best first. The first one installed wins. */
