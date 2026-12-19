@@ -1,7 +1,7 @@
 /**
  * Recorded voice clips, one per script line, written by scripts/split-voices.py
  * from the takes in scripts/voices/takes.json. Do not edit by hand.
- * A key ending in @short is the 1-minute cut's shorter wording of that line.
+ * A key ending in @short or @demo is that cut's own wording of the line.
  */
 export interface VoiceClip {
   /** File in public/voices/. */
@@ -23,6 +23,7 @@ export const VOICE_CLIPS: Record<string, VoiceClip> = {
   's3-a2': { file: 's3-a2.m4a', seconds: 8.13 },
   's3-a3': { file: 's3-a3.m4a', seconds: 14.12 },
   's3-a4': { file: 's3-a4.m4a', seconds: 30.96 },
+  's3-a4@demo': { file: 's3-a4.demo.m4a', seconds: 22.41 },
   's3-a5': { file: 's3-a5.m4a', seconds: 2.07 },
   's3-devon': { file: 's3-devon.m4a', seconds: 0.33 },
   's3-maya': { file: 's3-maya.m4a', seconds: 2.5 },
@@ -48,7 +49,7 @@ export const VOICE_CLIPS: Record<string, VoiceClip> = {
   's5-q2': { file: 's5-q2.m4a', seconds: 2.24 },
   's5-q3': { file: 's5-q3.m4a', seconds: 2.89 },
   's5-q4': { file: 's5-q4.m4a', seconds: 1.69 },
-  's6-a1': { file: 's6-a1.m4a', seconds: 3.18 },
+  's6-a1': { file: 's6-a1.m4a', seconds: 6.79 },
   's6-q1': { file: 's6-q1.m4a', seconds: 1.83 },
   's7-a1': { file: 's7-a1.m4a', seconds: 15.19 },
 };

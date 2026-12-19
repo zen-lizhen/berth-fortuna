@@ -1,5 +1,5 @@
 {
-  "about": "Voice takes recorded in Cadence (Gemini text-to-speech), one speaker per take, one paragraph per script line. scripts/split-voices.py cuts each take into public/voices/<key>.m4a. A key ending in @short is the 1-minute cut's shorter wording of that line.",
+  "about": "Voice takes recorded in Cadence (Gemini text-to-speech), one speaker per take, one paragraph per script line. scripts/split-voices.py cuts each take into public/voices/<key>.m4a. A key ending in @short or @demo is that cut's own wording of the line (the 1-minute cut, the 2-minute demo cut). A line marked superseded was re-recorded in a later take; its clip comes from there.",
   "takes": [
     {
       "take": "groundwork-1",
@@ -94,7 +94,8 @@
         },
         {
           "key": "s6-a1",
-          "text": "Here it is. You send it; I don't email anyone."
+          "text": "Here it is. You send it; I don't email anyone.",
+          "superseded": "fortuna-4: new wording, Maya sends the email draft herself"
         },
         {
           "key": "s7-a1",
@@ -217,6 +218,25 @@
         {
           "key": "s5-q1@short",
           "text": "We're not selling the NVIDIA shares."
+        }
+      ]
+    },
+    {
+      "take": "fortuna-4",
+      "speaker": "fortuna",
+      "voice": "Kore",
+      "pacing": "Measured",
+      "delivery": "Balanced",
+      "direction": "Leave a two-second silence between paragraphs; each paragraph is a separate reply. A calm, trusted family finance assistant talking with a couple at home: warm, plain-spoken and precise, unhurried, giving each number room. Never salesy.",
+      "model": "gemini-3.8-flash-tts",
+      "lines": [
+        {
+          "key": "s3-a4@demo",
+          "text": "About the January 15 deadline: because you earned over $150,000 last year, you need 110% of last year's tax withheld to avoid a penalty. You're at 104%. The cleanest fix is $3,240 of extra withholding on Devon's December 24 paycheck."
+        },
+        {
+          "key": "s6-a1",
+          "text": "Here's a draft email to Priya, with the brief attached. Send it when you're ready; I don't send anything myself."
         }
       ]
     }

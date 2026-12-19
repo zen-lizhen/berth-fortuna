@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { F } from './figures';
-import { SCENES } from './script';
+import { CUTS, SCENES } from './script';
 import { FPS, TIMELINES } from './timeline';
 
 describe('film figures match the script doc', () => {
@@ -30,17 +30,20 @@ describe('film figures match the script doc', () => {
 const VOICE_FILES = Object.keys(import.meta.glob('../../public/voices/*.m4a')).map((path) => path.split('/').pop());
 
 describe('film timeline', () => {
-  it('the full film runs five to eight minutes; the short cut a minute or so', () => {
+  it('the full film runs five to eight minutes; the short cut a minute or so; the demo cut about two', () => {
     const full = TIMELINES.full.total / FPS;
     const short = TIMELINES.short.total / FPS;
+    const demo = TIMELINES.demo.total / FPS;
     expect(full).toBeGreaterThan(5 * 60);
     expect(full).toBeLessThan(8 * 60);
     expect(short).toBeGreaterThan(55);
     expect(short).toBeLessThan(100);
+    expect(demo).toBeGreaterThan(105);
+    expect(demo).toBeLessThanOrEqual(120);
   });
 
   it('has a recorded voice for every spoken line, and its file', () => {
-    for (const timeline of [TIMELINES.full, TIMELINES.short]) {
+    for (const timeline of CUTS.map((cut) => TIMELINES[cut])) {
       for (const line of timeline.voiced) {
         expect(line.clip, line.id).toBeDefined();
         expect(VOICE_FILES, line.clip!.file).toContain(line.clip!.file);
@@ -49,17 +52,23 @@ describe('film timeline', () => {
   });
 
   it('gives every recorded line at least as long as its clip', () => {
-    for (const timeline of [TIMELINES.full, TIMELINES.short]) {
+    for (const timeline of CUTS.map((cut) => TIMELINES[cut])) {
       for (const line of timeline.voiced) {
         if (line.clip) expect(line.dur / FPS).toBeGreaterThanOrEqual(line.clip.seconds);
       }
     }
   });
 
-  it('never plays the full wording over a reworded short-cut line', () => {
+  it('never plays the full wording over a reworded line', () => {
     const fullText = new Map(TIMELINES.full.voiced.map((l) => [l.id, l.text]));
+    const shortText = new Map(TIMELINES.short.voiced.map((l) => [l.id, l.text]));
     for (const line of TIMELINES.short.voiced) {
       if (line.clip && line.text !== fullText.get(line.id)) expect(line.clip.file).toContain('.short.');
+    }
+    // A demo line reworded for the demo has its own .demo. clip; one borrowed from the short cut, the short cut's.
+    for (const line of TIMELINES.demo.voiced) {
+      if (!line.clip || line.text === fullText.get(line.id)) continue;
+      expect(line.clip.file).toContain(line.text === shortText.get(line.id) ? '.short.' : '.demo.');
     }
   });
 
@@ -75,6 +84,19 @@ describe('film timeline', () => {
       .flatMap((s) => s.beats)
       .find((b) => b.beat.id === 's4-log');
     expect(conflict?.beat.kind === 'log' && conflict.beat.lines.some((l) => l.tone === 'conflict')).toBe(true);
+  });
+
+  it('the demo cut keeps the night shift, the new rule, the self-catch, the decision and the handoff', () => {
+    const ids = TIMELINES.demo.shots.flatMap((s) => s.beats.map((b) => b.beat.id));
+    expect(ids).toEqual(expect.arrayContaining(['disclaimer', 's1-log', 's3-log2', 's3-a4', 's4-log', 's5-memory', 's6-email', 'end']));
+  });
+
+  it('leaves sending to Maya: the email draft is hers to send, and Fortuna says so', () => {
+    const beats = SCENES.flatMap((s) => s.shots.flatMap((shot) => shot.beats));
+    const email = beats.find((b) => b.id === 's6-email');
+    expect(email?.kind === 'doc' && email.variant === 'email' && email.heading).toContain('for Maya to review and send');
+    const handoff = beats.find((b) => b.id === 's6-a1');
+    expect(handoff?.kind === 'chat' && handoff.text).toContain("I don't send anything myself");
   });
 
   it('never overclaims or names a real assistant product', () => {

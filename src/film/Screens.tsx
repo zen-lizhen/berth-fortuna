@@ -5,10 +5,10 @@
  * only Fortuna wears Berth's colours. No design copies a real product.
  */
 import React from 'react';
-import { Mic } from 'lucide-react';
+import { Mic, Paperclip, Send } from 'lucide-react';
 import type { LogLine, Speaker } from './script';
 import { C, FONT, MONO, VERB_COLOURS, ease, ramp, type Box, type SkinId } from './theme';
-import { AGENT_THINKING_FRAMES, MEMORY_LINE_FRAMES } from './timeline';
+import { AGENT_THINKING_FRAMES, MEMORY_LINE_FRAMES, SEND_PRESS_BEFORE_END } from './timeline';
 import { CompassMark } from '../brand/Marks';
 
 const NAMES: Record<Speaker, string> = { maya: 'Maya', devon: 'Devon', fortuna: 'Fortuna' };
@@ -41,7 +41,9 @@ export const Assistant: React.FC<{
   listening: boolean;
   frame: number;
   clock: string;
-}> = ({ skin, box, font, messages, listening, frame, clock }) => {
+  /** Pixels at the bottom covered by a card: the messages move up above it. */
+  lift?: number;
+}> = ({ skin, box, font, messages, listening, frame, clock, lift = 0 }) => {
   const s = SKIN_STYLE[skin];
   const wide = box.w > 820;
   const chrome =
@@ -79,7 +81,7 @@ export const Assistant: React.FC<{
             flexDirection: 'column',
             justifyContent: 'flex-end',
             overflow: 'hidden',
-            padding: skin === 'laptop' ? '20px 28px 8px' : '16px 22px 8px',
+            padding: skin === 'laptop' ? `20px 28px ${8 + lift}px` : `16px 22px ${8 + lift}px`,
             gap: 18,
           }}
         >
@@ -352,13 +354,15 @@ export const MemoryCard: React.FC<{ box: Box; font: number; heading: string; lin
 export const DocCard: React.FC<{
   box: Box;
   font: number;
-  variant: 'trades' | 'brief';
+  variant: 'trades' | 'brief' | 'email';
   heading: string;
   lines: string[];
   age: number;
+  dur: number;
   out: number;
-}> = ({ box, font, variant, heading, lines, age, out }) => {
+}> = ({ box, font, variant, heading, lines, age, dur, out }) => {
   const shown = ease(ramp(age, 0, 12)) * (1 - out);
+  if (variant === 'email') return <EmailCard box={box} font={font} heading={heading} lines={lines} age={age} dur={dur} shown={shown} />;
   const isSection = (l: string) => l === 'Decided this week' || l === 'Questions for you';
   return (
     <Overlay box={box} shown={shown} paper>
@@ -386,6 +390,89 @@ export const DocCard: React.FC<{
             </div>
           );
         })}
+      </div>
+    </Overlay>
+  );
+};
+
+/**
+ * A draft email Fortuna wrote and Maya sends. Lines: "To: …", "Subject: …",
+ * "Attached: …", then the body. Near the end Maya presses Send; Fortuna never does.
+ */
+const EmailCard: React.FC<{ box: Box; font: number; heading: string; lines: string[]; age: number; dur: number; shown: number }> = ({
+  box,
+  font,
+  heading,
+  lines,
+  age,
+  dur,
+  shown,
+}) => {
+  const fields = lines.filter((l) => /^(To|Subject|Attached): /.test(l));
+  const body = lines.filter((l) => !fields.includes(l));
+  const pressAt = dur - SEND_PRESS_BEFORE_END;
+  const press = ramp(age, pressAt, 6);
+  const sent = age >= pressAt + 10;
+  const f = font * 0.74;
+  return (
+    <Overlay box={box} shown={shown}>
+      <div style={{ fontFamily: FONT }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: `${font * 0.5}px ${font}px`, background: C.forestSoft }}>
+          <span style={{ fontSize: font * 0.62, fontWeight: 800, letterSpacing: 1.2, color: C.forest }}>{heading}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: font * 0.56, color: C.quiet }}>
+            <CompassMark size={font * 0.8} /> Drafted by Fortuna
+          </span>
+        </div>
+        <div style={{ padding: `${font * 0.45}px ${font}px ${font * 0.6}px` }}>
+          {fields.map((l, i) => {
+            const [label, ...rest] = l.split(': ');
+            const value = rest.join(': ');
+            const a = ramp(age, 8 + i * 9, 8);
+            return (
+              <div key={l} style={{ display: 'flex', gap: 14, fontSize: f, lineHeight: 1.5, borderBottom: `1px solid ${C.line}`, padding: '3px 0', opacity: a }}>
+                <span style={{ width: f * 4.6, color: C.quiet, flexShrink: 0 }}>{label}</span>
+                {label === 'Attached' ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: C.ink, fontWeight: 600 }}>
+                    <Paperclip size={f * 0.9} color={C.goldDeep} /> {value}
+                  </span>
+                ) : (
+                  <span style={{ color: C.ink, fontWeight: label === 'Subject' ? 600 : 400 }}>{value}</span>
+                )}
+              </div>
+            );
+          })}
+          <div style={{ marginTop: font * 0.4, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {body.map((l, i) => (
+              <div key={i} style={{ fontSize: f, lineHeight: 1.4, color: C.inkSoft, opacity: ramp(age, 8 + (fields.length + i) * 9, 8) }}>
+                {l}
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: font * 0.5, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 16 }}>
+            <span style={{ fontSize: font * 0.56, color: C.quiet }}>{sent ? 'Sent by Maya' : 'Only Maya can send this'}</span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 10,
+                fontSize: font * 0.66,
+                fontWeight: 700,
+                color: '#ffffff',
+                background: sent ? C.green : C.forest,
+                borderRadius: 999,
+                padding: `${font * 0.28}px ${font * 0.7}px`,
+                transform: `scale(${1 - 0.08 * Math.sin(Math.PI * press)})`,
+                boxShadow: press > 0 && !sent ? `0 0 0 ${6 * press}px rgba(195,154,85,0.45)` : 'none',
+              }}
+            >
+              {sent ? '✓ Sent' : (
+                <>
+                  <Send size={font * 0.6} /> Send
+                </>
+              )}
+            </span>
+          </div>
+        </div>
       </div>
     </Overlay>
   );

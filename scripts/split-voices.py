@@ -9,6 +9,10 @@ audio, choosing the matching whose sentence lengths best fit the text
 (syllables x the take's speaking rate). Line ends are the cuts. Writes:
 
   public/voices/<key>.m4a     one AAC clip per line (key "s4-a1@short" -> "s4-a1.short.m4a")
+
+A line marked "superseded" in takes.json was re-recorded in a later take: it
+stays in its old take so the alignment still matches that recording, but its
+clip is not written.
   src/film/voiceClips.ts      each key's file and length, read by the film's timeline
 
 Usage (macOS; needs afconvert):
@@ -238,6 +242,9 @@ def split_take(take, wav_path, check_only=False, accepted=()):
         print(f'  {key:13} {starts[i] / 100:6.2f}s {len(clip) / rate:5.2f}s (text suggests {expected:4.1f}s){note}  "{take["lines"][i]["text"][:36]}"')
         if gap is not None and margins[i] < MIN_MARGIN and key not in accepted:
             weak.append(key)
+        if take['lines'][i].get('superseded'):
+            print(f'  {key:13} superseded: not written')
+            continue
         clips.append((key, clip))
     if weak and not check_only:
         sys.exit(f'{take["take"]}: the cut after {", ".join(weak)} is not clearly placed; record those lines again on their own')
@@ -292,7 +299,7 @@ def main(args):
             '/**\n'
             ' * Recorded voice clips, one per script line, written by scripts/split-voices.py\n'
             ' * from the takes in scripts/voices/takes.json. Do not edit by hand.\n'
-            ' * A key ending in @short is the 1-minute cut\'s shorter wording of that line.\n'
+            ' * A key ending in @short or @demo is that cut\'s own wording of the line.\n'
             ' */\n'
             'export interface VoiceClip {\n  /** File in public/voices/. */\n  file: string;\n  seconds: number;\n}\n\n'
             f'export const VOICE_CLIPS: Record<string, VoiceClip> = {{\n{body}\n}};\n'
