@@ -9,8 +9,14 @@
  *   node scripts/render-video.mjs --skin laptop            # phone (default), laptop or thread
  *   node scripts/render-video.mjs --frames 0-299           # a range only, for checking
  *   node scripts/render-video.mjs --still 1234 --out f.png # one frame as a picture
+ *   node scripts/render-video.mjs --props '{"skin":"laptop"}' # any input props, as JSON
+ *   node scripts/render-video.mjs --composition Pitch --stills 60,900 --out dir  # several frames, one bundle
+ *   node scripts/render-video.mjs --composition Pitch --face-dir ~/private/clips  # with the presenter's clips
+ *
+ * --face-dir copies the presenter's clips into this render's own bundle only, and
+ * removes them when the render ends: they never go in public/ or a deploy.
  */
-import { existsSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,9 +35,11 @@ const expand = (p) => path.resolve(p.replace(/^~(?=$|\/)/, os.homedir()));
 
 const compositionId = opt('composition', 'FortunaDemo');
 const still = opt('still');
+const stills = opt('stills');
 const out = expand(opt('out', still ? `${compositionId}-${still}.png` : path.join(os.homedir(), 'Downloads', 'berth-fortuna-demo-2min.mp4')));
 const frames = opt('frames');
 const skin = opt('skin');
+const faceDir = opt('face-dir') && expand(opt('face-dir'));
 
 if (!existsSync(CHROME)) {
   console.error(`Google Chrome not found at ${CHROME}. Set CHROME_PATH to a Chrome or Chromium executable.`);
@@ -44,12 +52,25 @@ const serveUrl = await bundle({
   publicDir: path.join(ROOT, 'public'),
 });
 
-const inputProps = skin ? { skin } : {};
+let faceCopy;
+if (faceDir) {
+  faceCopy = path.join(serveUrl, 'public', 'face');
+  for (const f of readdirSync(faceDir).filter((f) => f.endsWith('.mp4'))) cpSync(path.join(faceDir, f), path.join(faceCopy, f));
+  process.on('exit', () => rmSync(faceCopy, { recursive: true, force: true }));
+}
+
+const inputProps = { ...(skin ? { skin } : {}), ...(faceDir ? { face: 'face' } : {}), ...JSON.parse(opt('props', '{}')) };
 const common = { serveUrl, inputProps, browserExecutable: CHROME, chromeMode: 'chrome-for-testing' };
 const composition = await selectComposition({ ...common, id: compositionId });
 console.log(`${composition.id}: ${composition.width}×${composition.height}, ${(composition.durationInFrames / composition.fps).toFixed(1)}s`);
 
-if (still) {
+if (stills) {
+  for (const f of stills.split(',').map(Number)) {
+    const file = path.join(out, `${compositionId}-${String(f).padStart(5, '0')}.png`);
+    await renderStill({ ...common, composition, frame: f, output: file });
+    console.log(`  ${file}`);
+  }
+} else if (still) {
   await renderStill({ ...common, composition, frame: Number(still), output: out });
 } else {
   let last = -1;
